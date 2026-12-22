@@ -27,7 +27,8 @@ const useFlashCardController = () => {
   const {
     data: flashcardSetsResponse,
     isLoading,
-    isRefetching,
+    isError,
+    refetch,
   } = useQuery({
     queryKey: [QUERY_KEY.FLASHCARD_SETS],
     queryFn: flashcardsService.getFlashcardSets,
@@ -103,7 +104,6 @@ const useFlashCardController = () => {
     () => flashcardSets.filter((set) => set.documentId === documentId),
     [flashcardSets, documentId],
   )
-  const count = documentFlashcardSets.length
 
   // Auto-select flashcard set from search params
   useEffect(() => {
@@ -209,8 +209,6 @@ const useFlashCardController = () => {
     generateFlashcardsMutation({ documentId })
   }, [generateFlashcardsMutation, documentId])
 
-  const isLoadingData = isLoading || isRefetching
-
   return {
     isFlipped,
     selectedSetId,
@@ -223,9 +221,10 @@ const useFlashCardController = () => {
     handleToggleStar,
     handleBackToSets,
     handleCardClick,
-    isLoadingData,
+    isLoading,
+    isError,
+    refetch,
     flashcardSets: documentFlashcardSets,
-    count,
     selectedSet,
     handleGenerateFlashcards,
     isGeneratingFlashcards,

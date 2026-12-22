@@ -1,5 +1,5 @@
 import type { DashboardResponse } from '@/pages/dashboard/core'
-import type { Document, Quiz } from '@/types'
+import type { Document, FlashcardSet, Quiz } from '@/types'
 import { DocumentStatus } from '@/types'
 
 export const makeDocument = (overrides: Partial<Document> = {}): Document => ({
@@ -44,4 +44,21 @@ export const makeDashboard = (
     studyStreak: 0,
   },
   recentActivity: { documents, quizzes },
+})
+
+export const makeFlashcardSet = (cardCount = 3): FlashcardSet => ({
+  _id: 's1',
+  userId: 'u1',
+  documentId: 'd1',
+  cards: Array.from({ length: cardCount }, (_, index) => ({
+    _id: `c${index + 1}`,
+    question: `Question ${index + 1}`,
+    answer: `Answer ${index + 1}`,
+    difficulty: 'easy',
+    lastReviewed: index === 0 ? '2026-12-20T00:00:00Z' : null,
+    reviewCount: 0,
+    isStarred: false,
+  })),
+  createdAt: '2026-12-10T12:00:00Z',
+  updatedAt: '2026-12-10T12:00:00Z',
 })

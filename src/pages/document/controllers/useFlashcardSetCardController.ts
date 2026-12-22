@@ -18,11 +18,6 @@ const useFlashcardSetCardController = (flashcardSetId: string) => {
       },
     })
 
-  const handleDeleteClick = (event: React.MouseEvent) => {
-    event.stopPropagation()
-    open()
-  }
-
   const handleDeleteConfirm = useCallback(() => {
     deleteFlashcardSetMutation(flashcardSetId)
     close()
@@ -35,7 +30,7 @@ const useFlashcardSetCardController = (flashcardSetId: string) => {
   return {
     isDeleting,
     isDeleteModalOpen,
-    handleDeleteClick,
+    handleDeleteClick: open,
     handleDeleteConfirm,
     handleDeleteCancel,
   }

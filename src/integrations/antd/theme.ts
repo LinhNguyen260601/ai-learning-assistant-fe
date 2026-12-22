@@ -8,6 +8,8 @@ export const theme: ThemeConfig = {
   token: {
     colorPrimary: tokens.primary,
     colorLink: tokens.primary,
+    colorInfo: tokens.primary,
+    colorSuccess: tokens.primary,
     colorError: tokens.danger,
     colorText: tokens.ink,
     colorTextHeading: tokens.ink,
