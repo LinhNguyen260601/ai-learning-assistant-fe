@@ -1,6 +1,6 @@
-import { Button, Card, Empty, Form, Input, InputNumber, Modal } from 'antd'
-import Title from 'antd/es/typography/Title'
+import { Button, Form, Input, InputNumber, Modal } from 'antd'
 import { Plus } from 'lucide-react'
+import { StateMessage } from '@/components'
 import QuizComponent from '@/pages/document/components/Quiz'
 import QuizLoading from '@/pages/document/components/QuizLoading'
 import { useQuizzesController } from '@/pages/document/controllers'
@@ -14,6 +14,8 @@ const Quizzes = () => {
     form,
     quizzes,
     isLoading,
+    isError,
+    refetch,
     isGeneratingQuiz,
     isGenerateQuizModalOpen,
     handleGenerateQuiz,
@@ -23,44 +25,50 @@ const Quizzes = () => {
 
   if (isLoading) return <QuizLoading />
 
-  return (
-    <>
-      <Card>
-        <header className="mb-8 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
-          <article>
-            <Title
-              level={1}
-              className="mb-2! text-2xl! font-bold! text-gray-900!"
-            >
-              Your Quizzes
-            </Title>
-          </article>
-          <Button
-            type="primary"
-            size="large"
-            icon={<Plus size={20} />}
-            onClick={openGenerateQuizModal}
-          >
-            Generate New Quiz
-          </Button>
-        </header>
+  const generateButton = (
+    <Button
+      type="primary"
+      icon={<Plus size={18} />}
+      onClick={openGenerateQuizModal}
+    >
+      Generate quiz
+    </Button>
+  )
 
-        {quizzes.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 items-stretch">
-            {quizzes.map((quiz) => (
-              <QuizComponent key={quiz._id} quiz={quiz} />
-            ))}
-          </div>
-        ) : (
-          <Empty
-            description="No quizzes yet"
-            image={Empty.PRESENTED_IMAGE_SIMPLE}
-          />
-        )}
-      </Card>
+  return (
+    <section className="mx-auto max-w-6xl p-4 sm:p-8">
+      <header className="flex flex-wrap items-center justify-between gap-4">
+        <h2 className="text-section">Quizzes</h2>
+        {quizzes.length > 0 && generateButton}
+      </header>
+
+      {isError && (
+        <StateMessage
+          title="Your quizzes did not load"
+          description="Check your connection, then try again."
+          action={<Button onClick={() => refetch()}>Try again</Button>}
+        />
+      )}
+
+      {!isError && quizzes.length === 0 && (
+        <StateMessage
+          robot
+          title="No quizzes for this document yet"
+          description="Generate a quiz to check what you remember."
+          action={generateButton}
+        />
+      )}
+
+      {quizzes.length > 0 && (
+        <ul className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {quizzes.map((quiz) => (
+            <QuizComponent key={quiz._id} quiz={quiz} />
+          ))}
+        </ul>
+      )}
 
       <Modal
-        title="Generate New Quiz"
+        title="Generate quiz"
         centered
         open={isGenerateQuizModalOpen}
         onCancel={handleCloseGenerateQuizModal}
@@ -70,24 +78,24 @@ const Quizzes = () => {
       >
         <Form form={form} layout="vertical">
           <Form.Item label="Title" name="title" rules={QUIZ_TITLE_RULES}>
-            <Input placeholder="e.g., React Interview Prep" size="large" />
+            <Input placeholder="For example, Chapter 3 review" size="large" />
           </Form.Item>
           <Form.Item
-            label="Number of Questions"
+            label="Number of questions"
             name="numQuestions"
             rules={QUIZ_NUM_QUESTIONS_RULES}
           >
             <InputNumber
               type="number"
-              className="w-full!"
-              placeholder="e.g., 5"
+              className="w-full"
+              placeholder="For example, 5"
               size="large"
               min={1}
             />
           </Form.Item>
         </Form>
       </Modal>
-    </>
+    </section>
   )
 }
 

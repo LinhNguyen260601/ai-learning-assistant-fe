@@ -12,16 +12,12 @@ const useFlashcardSetCardController = (flashcardSetId: string) => {
     useMutation({
       mutationFn: flashcardsService.deleteFlashcardSet,
       onSuccess: () => {
+        queryClient.invalidateQueries({ queryKey: [QUERY_KEY.DOCUMENTS] })
         queryClient.invalidateQueries({
           queryKey: [QUERY_KEY.FLASHCARD_SETS],
         })
       },
     })
-
-  const handleDeleteClick = (event: React.MouseEvent) => {
-    event.stopPropagation()
-    open()
-  }
 
   const handleDeleteConfirm = useCallback(() => {
     deleteFlashcardSetMutation(flashcardSetId)
@@ -35,7 +31,7 @@ const useFlashcardSetCardController = (flashcardSetId: string) => {
   return {
     isDeleting,
     isDeleteModalOpen,
-    handleDeleteClick,
+    handleDeleteClick: open,
     handleDeleteConfirm,
     handleDeleteCancel,
   }

@@ -1,20 +1,11 @@
-import { Typography } from 'antd'
 import { ChangePasswordForm, UserInfoForm } from '@/pages/profile/components'
 
-const Profile = () => {
-  return (
-    <section className="p-6">
-      <Typography.Title
-        level={1}
-        className="mb-10! text-2xl! font-semibold! text-gray-900!"
-      >
-        Profile Settings
-      </Typography.Title>
-
-      <UserInfoForm />
-      <ChangePasswordForm />
-    </section>
-  )
-}
+const Profile = () => (
+  <main className="mx-auto max-w-160 p-4 sm:p-8">
+    <h1 className="text-page-title">Profile</h1>
+    <UserInfoForm />
+    <ChangePasswordForm />
+  </main>
+)
 
 export default Profile

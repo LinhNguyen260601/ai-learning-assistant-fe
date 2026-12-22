@@ -12,16 +12,12 @@ const useQuizController = (quiz: QuizByDocumentIdResponse) => {
   const { mutate: deleteQuizMutation, isPending: isDeleting } = useMutation({
     mutationFn: quizService.deleteQuiz,
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEY.DOCUMENTS] })
       queryClient.invalidateQueries({
         queryKey: [QUERY_KEY.QUIZZES, quiz.documentId],
       })
     },
   })
-
-  const handleDeleteClick = (event: React.MouseEvent) => {
-    event.stopPropagation()
-    open()
-  }
 
   const handleDeleteConfirm = useCallback(() => {
     deleteQuizMutation(quiz._id)
@@ -35,7 +31,7 @@ const useQuizController = (quiz: QuizByDocumentIdResponse) => {
   return {
     isDeleting,
     isDeleteModalOpen,
-    handleDeleteClick,
+    handleDeleteClick: open,
     handleDeleteConfirm,
     handleDeleteCancel,
   }

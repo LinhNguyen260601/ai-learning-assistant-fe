@@ -1,6 +1,5 @@
-import { Button, Progress, Typography } from 'antd'
+import { Button, Progress } from 'antd'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import type { QuizDetail } from '@/types'
 import {
   QuestionCard,
   QuestionNumber,
@@ -8,39 +7,6 @@ import {
 } from '@/pages/quizzes/components'
 import QuizTakingSkeleton from '@/pages/quizzes/components/QuizTakingSkeleton'
 import { useQuizTakingController } from '@/pages/quizzes/controllers'
-
-const { Title, Text } = Typography
-
-const QuizTakingHeader = ({
-  quiz,
-  progress,
-  answeredCount,
-  totalQuestions,
-  currentQuestionIndex,
-}: {
-  progress: number
-  quiz: QuizDetail
-  answeredCount: number
-  totalQuestions: number
-  currentQuestionIndex: number
-}) => (
-  <header className="mb-6">
-    <Title level={1} className="mb-4! text-2xl! font-bold! text-gray-900!">
-      {quiz.title}
-    </Title>
-
-    <div className="flex items-center justify-between">
-      <div className="flex items-center gap-4">
-        <Text className="text-base text-gray-700! font-semibold">
-          Question {currentQuestionIndex + 1} of {totalQuestions}
-        </Text>
-      </div>
-      <Text className="text-base text-gray-700!">{answeredCount} answered</Text>
-    </div>
-
-    <Progress percent={Number(progress)} aria-label="Quiz progress" />
-  </header>
-)
 
 const QuizTaking = () => {
   const {
@@ -69,55 +35,59 @@ const QuizTaking = () => {
     return <QuizTakingErrorComponent documentId={quiz?.documentId || ''} />
 
   return (
-    <div className="p-6 max-w-4xl mx-auto">
-      {/* Header */}
-      <QuizTakingHeader
-        quiz={quiz}
-        currentQuestionIndex={currentQuestionIndex}
-        totalQuestions={totalQuestions}
-        answeredCount={answeredCount}
-        progress={Number(progress)}
-      />
+    <main className="mx-auto max-w-3xl p-4 sm:p-8">
+      <header>
+        <h1 className="text-page-title wrap-anywhere">{quiz.title}</h1>
+        <div className="mt-4 flex justify-between gap-4 text-small">
+          <span className="font-semibold">
+            Question {currentQuestionIndex + 1} of {totalQuestions}
+          </span>
+          <span className="text-muted">{answeredCount} answered</span>
+        </div>
+        <Progress
+          percent={Number(progress)}
+          showInfo={false}
+          aria-label="Quiz progress"
+        />
+      </header>
 
-      {/* Question Card */}
-      <QuestionCard
-        selectedAnswer={selectedAnswer}
-        currentQuestion={currentQuestion}
-        onAnswerSelect={handleAnswerSelect}
-        currentQuestionIndex={currentQuestionIndex}
-      />
+      <div className="mt-6">
+        <QuestionCard
+          selectedAnswer={selectedAnswer}
+          currentQuestion={currentQuestion}
+          onAnswerSelect={handleAnswerSelect}
+        />
+      </div>
 
-      {/* Navigation */}
-      <div className="flex items-center justify-between">
+      <div className="mt-8 flex items-center justify-between gap-4">
         <Button
           icon={<ChevronLeft size={18} />}
           onClick={handlePrevious}
           disabled={currentQuestionIndex === 0}
-          className="text-gray-600"
         >
           Previous
         </Button>
+        <Button
+          type="primary"
+          icon={isLastQuestion ? undefined : <ChevronRight size={18} />}
+          iconPlacement="end"
+          onClick={isLastQuestion ? handleSubmit : handleNext}
+          disabled={!selectedAnswer && !isLastQuestion}
+          loading={isSubmitting}
+        >
+          {isLastQuestion ? 'Submit quiz' : 'Next'}
+        </Button>
+      </div>
 
-        {/* Question Numbers */}
+      <nav aria-label="Questions" className="mt-8">
         <QuestionNumber
           questions={quiz.questions}
           selectedAnswers={selectedAnswers}
           currentQuestionIndex={currentQuestionIndex}
           onQuestionNumberClick={handleQuestionNumberClick}
         />
-
-        <Button
-          type="primary"
-          icon={<ChevronRight size={18} />}
-          iconPlacement="end"
-          onClick={isLastQuestion ? handleSubmit : handleNext}
-          disabled={!selectedAnswer && !isLastQuestion}
-          loading={isSubmitting}
-        >
-          {isLastQuestion ? 'Submit Quiz' : 'Next'}
-        </Button>
-      </div>
-    </div>
+      </nav>
+    </main>
   )
 }
 

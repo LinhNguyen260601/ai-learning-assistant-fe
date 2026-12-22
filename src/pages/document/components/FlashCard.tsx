@@ -1,11 +1,10 @@
-import { Button, Card, Empty, Typography } from 'antd'
+import { Button } from 'antd'
 import { Plus } from 'lucide-react'
-import { FlashCardLoading } from '@/pages/document/components'
+import { StateMessage } from '@/components'
+import FlashCardLoading from '@/pages/document/components/FlashCardLoading'
 import FlashCardReviews from '@/pages/document/components/FlashCardReviews'
 import FlashcardSetCard from '@/pages/document/components/FlashcardSetCard'
 import useFlashCardController from '@/pages/document/controllers/useFlashCardController'
-
-const { Title, Text } = Typography
 
 const FlashCard = () => {
   const {
@@ -15,7 +14,6 @@ const FlashCard = () => {
     currentCard,
     totalCards,
     selectedSet,
-    count,
     flashcardSets,
     handleNext,
     handlePrevious,
@@ -23,7 +21,9 @@ const FlashCard = () => {
     handleBackToSets,
     handleCardClick,
     handleFlip,
-    isLoadingData,
+    isLoading,
+    isError,
+    refetch,
     handleGenerateFlashcards,
     isGeneratingFlashcards,
   } = useFlashCardController()
@@ -45,35 +45,45 @@ const FlashCard = () => {
     )
   }
 
-  if (isLoadingData) return <FlashCardLoading />
+  if (isLoading) return <FlashCardLoading />
+
+  const generateButton = (
+    <Button
+      type="primary"
+      icon={<Plus size={18} />}
+      onClick={handleGenerateFlashcards}
+      loading={isGeneratingFlashcards}
+    >
+      Generate flashcards
+    </Button>
+  )
 
   return (
-    <Card>
-      <header className="mb-8 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
-        <article>
-          <Title
-            level={1}
-            className="mb-2! text-2xl! font-bold! text-gray-900!"
-          >
-            Your Flashcard Sets
-          </Title>
-          <Text className="text-base text-gray-500">
-            {count} {count === 1 ? 'set' : 'sets'} available
-          </Text>
-        </article>
-        <Button
-          type="primary"
-          size="large"
-          icon={<Plus size={20} />}
-          onClick={handleGenerateFlashcards}
-          loading={isGeneratingFlashcards}
-        >
-          Generate New Set
-        </Button>
+    <section className="mx-auto max-w-6xl p-4 sm:p-8">
+      <header className="flex flex-wrap items-center justify-between gap-4">
+        <h2 className="text-section">Flashcards</h2>
+        {flashcardSets.length > 0 && generateButton}
       </header>
 
-      {flashcardSets.length > 0 ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 items-stretch">
+      {isError && (
+        <StateMessage
+          title="Your flashcards did not load"
+          description="Check your connection, then try again."
+          action={<Button onClick={() => refetch()}>Try again</Button>}
+        />
+      )}
+
+      {!isError && flashcardSets.length === 0 && (
+        <StateMessage
+          robot
+          title="No flashcards for this document yet"
+          description="Generate a set, then study it one card at a time."
+          action={generateButton}
+        />
+      )}
+
+      {flashcardSets.length > 0 && (
+        <ul className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {flashcardSets.map((flashcardSet) => (
             <FlashcardSetCard
               key={flashcardSet._id}
@@ -81,14 +91,9 @@ const FlashCard = () => {
               onCardClick={handleCardClick}
             />
           ))}
-        </div>
-      ) : (
-        <Empty
-          description="No flashcard sets yet"
-          image={Empty.PRESENTED_IMAGE_SIMPLE}
-        />
+        </ul>
       )}
-    </Card>
+    </section>
   )
 }
 

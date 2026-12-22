@@ -1,5 +1,12 @@
 import type { Document } from '@/types'
 
+export type DocumentTab =
+  | 'content'
+  | 'chat'
+  | 'ai-actions'
+  | 'flashcards'
+  | 'quiz'
+
 export type MessageRole = 'user' | 'assistant'
 
 export interface DocumentsResponse {

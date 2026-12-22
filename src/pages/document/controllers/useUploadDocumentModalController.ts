@@ -28,6 +28,7 @@ const useUploadDocumentModalController = (
       mutationFn: documentsService.uploadDocument,
       onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: [QUERY_KEY.DOCUMENTS] })
+        queryClient.invalidateQueries({ queryKey: [QUERY_KEY.DASHBOARD] })
         message.success('Document uploaded successfully')
         handleCancel()
       },
@@ -52,7 +53,10 @@ const useUploadDocumentModalController = (
   }, [isSuccess, document])
 
   const handleSubmit = useCallback(async () => {
-    const values = await form.validateFields()
+    // The form shows its own errors, so a failed check only stops the upload
+    const values = await form.validateFields().catch(() => null)
+    if (!values) return
+
     uploadDocumentMutation({
       title: values.title,
       file: values.file[0].originFileObj as File,

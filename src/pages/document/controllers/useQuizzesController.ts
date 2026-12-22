@@ -20,9 +20,13 @@ const useQuizzesController = () => {
     from: '/_authenticated/documents/$id',
   })
 
-  const { data: quizzes = [], isLoading } = useQuery<
-    Array<QuizByDocumentIdResponse>
-  >({
+  const {
+    data: quizzes = [],
+    isLoading,
+    // Only when there is nothing to show; a failed refetch keeps the old list
+    isLoadingError: isError,
+    refetch,
+  } = useQuery<Array<QuizByDocumentIdResponse>>({
     queryKey: [QUERY_KEY.QUIZZES, documentId],
     queryFn: () => quizService.getQuizzesByDocumentId(documentId),
     enabled: !!documentId,
@@ -32,6 +36,7 @@ const useQuizzesController = () => {
     useMutation({
       mutationFn: aiService.generateQuiz,
       onSuccess: () => {
+        queryClient.invalidateQueries({ queryKey: [QUERY_KEY.DOCUMENTS] })
         queryClient.invalidateQueries({
           queryKey: [QUERY_KEY.QUIZZES, documentId],
         })
@@ -46,7 +51,10 @@ const useQuizzesController = () => {
   }
 
   const handleGenerateQuiz = useCallback(async () => {
-    const values = await form.validateFields()
+    // The form shows its own errors, so a failed check only stops the request
+    const values = await form.validateFields().catch(() => null)
+    if (!values) return
+
     generateQuizMutation({
       documentId,
       numQuestions: values.numQuestions || 5,
@@ -58,6 +66,8 @@ const useQuizzesController = () => {
     form,
     quizzes,
     isLoading,
+    isError,
+    refetch,
     isGeneratingQuiz,
     isGenerateQuizModalOpen,
     handleGenerateQuiz,

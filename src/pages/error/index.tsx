@@ -1,18 +1,23 @@
-import { Link } from '@tanstack/react-router'
-import { Button, Result } from 'antd'
+import { Button } from 'antd'
+import { LinkButton, StateMessage } from '@/components'
 
-const Error = () => (
-  <Result
-    status="500"
-    title="500"
-    subTitle="Sorry, something went wrong."
-    className="mt-14"
-    extra={
-      <Link to="/dashboard">
-        <Button type="primary">Back to the Dashboard</Button>
-      </Link>
-    }
-  />
+const ErrorPage = () => (
+  <main className="flex min-h-[80dvh] flex-col justify-center">
+    <StateMessage
+      robot
+      headingLevel={1}
+      title="Something went wrong"
+      description="This page could not be shown. Trying again often fixes it."
+      action={
+        <>
+          <Button type="primary" onClick={() => window.location.reload()}>
+            Try again
+          </Button>
+          <LinkButton to="/dashboard">Back to dashboard</LinkButton>
+        </>
+      }
+    />
+  </main>
 )
 
-export default Error
+export default ErrorPage

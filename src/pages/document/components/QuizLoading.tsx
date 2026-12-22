@@ -1,28 +1,17 @@
-import { Card } from 'antd'
-import Title from 'antd/es/typography/Title'
-import Text from 'antd/es/typography/Text'
+import { SkeletonBlock } from '@/components'
 
-const QuizLoading = () => {
-  return (
-    <Card className="p-6">
-      <header className="mb-8 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
-        <article>
-          <Title
-            level={1}
-            className="mb-2! text-2xl! font-bold! text-gray-900!"
-          >
-            Your Quizzes
-          </Title>
-          <Text className="text-base text-gray-500!">Loading quizzes...</Text>
-        </article>
-      </header>
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {[1, 2, 3].map((i) => (
-          <Card key={i} className="shadow-sm" loading />
-        ))}
-      </div>
-    </Card>
-  )
-}
+const QuizLoading = () => (
+  <div className="mx-auto max-w-6xl p-4 sm:p-8" aria-busy="true">
+    <div className="flex flex-wrap items-center justify-between gap-4">
+      <SkeletonBlock className="h-8 w-40" />
+      <SkeletonBlock className="h-10 w-40" />
+    </div>
+    <div className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      {[1, 2, 3].map((key) => (
+        <SkeletonBlock key={key} className="h-44" />
+      ))}
+    </div>
+  </div>
+)
 
 export default QuizLoading

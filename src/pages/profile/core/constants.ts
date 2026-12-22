@@ -1,5 +1,5 @@
-import { PASSWORD_FORM_RULES } from '@/pages/auth/login/core'
 import type { Rule } from 'antd/es/form'
+import { PASSWORD_FORM_RULES } from '@/pages/auth/login/core'
 
 export const CONFIRM_PASSWORD_FORM_RULES: Array<Rule> = [
   ...PASSWORD_FORM_RULES,
