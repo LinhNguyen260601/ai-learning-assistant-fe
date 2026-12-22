@@ -1,119 +1,64 @@
-import { useState } from 'react'
-import { useLocation } from '@tanstack/react-router'
-import { Button, Menu } from 'antd'
-import Sider from 'antd/es/layout/Sider'
-import { BookOpen, FileText, LayoutDashboard, UserRound, X } from 'lucide-react'
-import isString from 'lodash/isString'
-import type { ItemType, MenuItemType } from 'antd/es/menu/interface'
+import { Link } from '@tanstack/react-router'
+import { BookOpen, FileText, LayoutDashboard, UserRound } from 'lucide-react'
 import Logo from '@/components/Logo'
 import { cn } from '@/utils'
 
-interface SidebarProps {
+const NAV_ITEMS = [
+  { to: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
+  { to: '/documents', icon: FileText, label: 'Documents' },
+  { to: '/flashcards', icon: BookOpen, label: 'Flashcards' },
+  { to: '/profile', icon: UserRound, label: 'Profile' },
+] as const
+
+interface SidebarNavProps {
   collapsed: boolean
-  isMobile: boolean
-  onToggle: () => void
-  onMenuClick: ({ key }: { key: string }) => void
+  onNavigate?: () => void
 }
 
-export const MENU_ITEMS: Array<ItemType<MenuItemType>> = [
-  {
-    key: '/dashboard',
-    icon: <LayoutDashboard />,
-    label: 'Dashboard',
-  },
-  {
-    key: '/documents',
-    icon: <FileText />,
-    label: 'Documents',
-  },
-  {
-    key: '/flashcards',
-    icon: <BookOpen />,
-    label: 'Flashcards',
-  },
-  {
-    key: '/profile',
-    icon: <UserRound />,
-    label: 'Profile',
-  },
-]
+export const SidebarNav = ({ collapsed, onNavigate }: SidebarNavProps) => (
+  <nav aria-label="Main" className="p-3">
+    <ul className="flex flex-col gap-1">
+      {NAV_ITEMS.map(({ to, icon: Icon, label }) => (
+        <li key={to}>
+          <Link
+            to={to}
+            onClick={onNavigate}
+            title={collapsed ? label : undefined}
+            className={cn(
+              'flex h-11 items-center gap-3 rounded-control px-3 text-ink hover:bg-page',
+              collapsed && 'justify-center',
+            )}
+            activeProps={{
+              className:
+                'bg-primary-soft font-semibold text-primary hover:bg-primary-soft',
+            }}
+          >
+            <Icon size={20} className="shrink-0" aria-hidden="true" />
+            <span className={cn(collapsed && 'sr-only')}>{label}</span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  </nav>
+)
 
-const Sidebar: React.FC<SidebarProps> = ({
-  collapsed,
-  isMobile,
-  onToggle,
-  onMenuClick,
-}) => {
-  const currentPath = useLocation().pathname
-
-  // On mobile the sidebar starts closed, so skip rendering the menu until it is
-  // first opened. It then stays mounted so the closing animation keeps its content.
-  const [hasOpened, setHasOpened] = useState(!collapsed)
-  if (!collapsed && !hasOpened) setHasOpened(true)
-  const shouldRenderContent = !isMobile || hasOpened
-
-  const getSelectedKey = (): string => {
-    // First, try exact match
-    const exactMatch = MENU_ITEMS.find((item) => item?.key === currentPath)
-    if (exactMatch?.key && isString(exactMatch.key)) return exactMatch.key
-
-    // Then, try prefix match (for child routes like /documents/$id)
-    const prefixMatch = MENU_ITEMS.find(
-      (item) =>
-        item?.key &&
-        isString(item.key) &&
-        currentPath.startsWith(item.key + '/'),
-    )
-    if (prefixMatch?.key && isString(prefixMatch.key)) return prefixMatch.key
-    return currentPath
-  }
-
-  const selectedKey = getSelectedKey()
-
-  return (
-    <Sider
-      trigger={null}
-      collapsible
-      collapsed={collapsed}
-      breakpoint="lg"
-      collapsedWidth={isMobile ? 0 : 80}
-      width={256}
+const Sidebar = ({ collapsed }: { collapsed: boolean }) => (
+  <aside
+    className={cn(
+      'shrink-0 overflow-y-auto border-r border-line bg-white transition-[width]',
+      collapsed ? 'w-20' : 'w-58',
+    )}
+  >
+    <div
       className={cn(
-        'h-[calc(100vh-64px)]',
-        isMobile && 'fixed! left-0! top-0! z-50 transition-transform!',
-        isMobile && collapsed && '-translate-x-full',
+        'flex h-16 items-center px-5',
+        collapsed && 'justify-center px-0',
       )}
     >
-      {shouldRenderContent && (
-        <>
-          <header className="border-b border-r border-gray-200 bg-white h-16 flex items-center justify-between px-4">
-            <figure className={cn(!isMobile && 'mx-auto')}>
-              <Logo variant="mark" className="size-12" />
-            </figure>
-
-            {isMobile && (
-              <Button
-                type="text"
-                icon={<X size={20} className="translate-y-1" />}
-                onClick={onToggle}
-                className="flex items-center justify-center"
-                aria-label="Close sidebar"
-              />
-            )}
-          </header>
-          <Menu
-            theme="light"
-            mode="inline"
-            defaultSelectedKeys={[selectedKey]}
-            selectedKeys={[selectedKey]}
-            className="h-full pt-4!"
-            items={MENU_ITEMS}
-            onClick={onMenuClick}
-          />
-        </>
-      )}
-    </Sider>
-  )
-}
+      <Logo variant="mark" className="size-11" />
+    </div>
+    <SidebarNav collapsed={collapsed} />
+  </aside>
+)
 
 export default Sidebar

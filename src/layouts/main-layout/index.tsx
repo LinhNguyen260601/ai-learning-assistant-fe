@@ -1,57 +1,51 @@
 import { Outlet } from '@tanstack/react-router'
-import { Layout } from 'antd'
-import { Content } from 'antd/es/layout/layout'
+import { Drawer } from 'antd'
+import Logo from '@/components/Logo'
 import { Sidebar, TopBar } from '@/layouts/main-layout/components'
+import { SidebarNav } from '@/layouts/main-layout/components/Sidebar'
 import { useMainLayoutController } from '@/layouts/main-layout/core'
-import { cn } from '@/utils'
 
 const MainLayout = () => {
   const {
     isMobile,
     collapsed,
-    handleMenuClick,
-    handleSidebarOpen,
+    isDrawerOpen,
+    closeDrawer,
+    handleMenuButtonClick,
     handleLogoutClick,
     handleProfileClick,
-    handleToggleSidebar,
-    handleNotificationClick,
   } = useMainLayoutController()
 
   return (
-    <Layout className="h-screen overflow-hidden">
-      {/* Mobile overlay */}
-      {isMobile && !collapsed && (
-        <div
-          className="fixed inset-0 bg-black/50 z-100 transition-opacity"
-          onClick={handleSidebarOpen}
-          aria-hidden="true"
-        />
+    <div className="flex h-dvh overflow-hidden">
+      {isMobile ? (
+        <Drawer
+          open={isDrawerOpen}
+          onClose={closeDrawer}
+          placement="left"
+          size={280}
+          title={<Logo variant="mark" className="size-11" />}
+          classNames={{ body: 'p-0', wrapper: 'shadow-none' }}
+        >
+          <SidebarNav collapsed={false} onNavigate={closeDrawer} />
+        </Drawer>
+      ) : (
+        <Sidebar collapsed={collapsed} />
       )}
 
-      <Sidebar
-        collapsed={collapsed}
-        isMobile={isMobile}
-        onToggle={handleToggleSidebar}
-        onMenuClick={handleMenuClick}
-      />
-      <Layout
-        className={cn(
-          'flex flex-col h-full overflow-hidden',
-          isMobile && !collapsed && 'ml-0',
-        )}
-      >
+      <div className="flex min-w-0 flex-1 flex-col">
         <TopBar
+          isMobile={isMobile}
           collapsed={collapsed}
-          onToggle={handleToggleSidebar}
+          onMenuButtonClick={handleMenuButtonClick}
           onLogoutClick={handleLogoutClick}
           onProfileClick={handleProfileClick}
-          onNotificationClick={handleNotificationClick}
         />
-        <Content className="flex-1 overflow-y-auto min-h-0">
+        <div className="min-h-0 flex-1 overflow-y-auto">
           <Outlet />
-        </Content>
-      </Layout>
-    </Layout>
+        </div>
+      </div>
+    </div>
   )
 }
 
