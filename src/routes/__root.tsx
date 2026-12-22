@@ -8,10 +8,10 @@ export interface MyRouterContext {
   queryClient: QueryClient
 }
 
-// Devtools are only loaded in development
-// Vite will tree-shake these imports in production builds
+// Devtools are only loaded on the dev server (see vite.config.ts);
+// builds drop this code entirely
 const DevtoolsWrapper = () => {
-  if (import.meta.env.PROD) {
+  if (!__ENABLE_DEVTOOLS__) {
     return null
   }
 

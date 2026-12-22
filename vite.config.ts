@@ -7,10 +7,10 @@ import { defineConfig } from 'vite'
 import { tanstackRouter } from '@tanstack/router-plugin/vite'
 
 // https://vitejs.dev/config/
-export default defineConfig({
+export default defineConfig(({ command }) => ({
   plugins: [
-    // Only include devtools in development
-    ...(process.env.NODE_ENV !== 'production' ? [devtools()] : []),
+    // Only include devtools on the dev server, never in a build
+    ...(command === 'serve' ? [devtools()] : []),
     tanstackRouter({
       target: 'react',
       autoCodeSplitting: true,
@@ -22,16 +22,15 @@ export default defineConfig({
     }),
     tailwindcss(),
   ],
+  define: {
+    // True only on the dev server, so devtools never ship in a build,
+    // even if NODE_ENV is misconfigured on the build machine.
+    __ENABLE_DEVTOOLS__: JSON.stringify(command === 'serve'),
+  },
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
-  },
-  define: {
-    // Ensure devtools are excluded in production
-    'import.meta.env.PROD': JSON.stringify(
-      process.env.NODE_ENV === 'production',
-    ),
   },
   build: {
     chunkSizeWarningLimit: 1000,
@@ -48,4 +47,4 @@ export default defineConfig({
     include: ['antd', 'react', 'react-dom'],
     exclude: ['@tanstack/react-devtools', '@tanstack/react-router-devtools'],
   },
-})
+}))
