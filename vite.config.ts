@@ -53,6 +53,8 @@ export default defineConfig(({ command }) => ({
     cssMinify: 'esbuild',
     cssCodeSplit: true,
     sourcemap: false,
+    // Read and then removed by scripts/prerender.mjs
+    manifest: true,
     target: 'esnext',
     modulePreload: {
       polyfill: false,
