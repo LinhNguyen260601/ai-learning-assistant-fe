@@ -1,3 +1,8 @@
+import { useQuery } from '@tanstack/react-query'
+import { useSearch } from '@tanstack/react-router'
+import { Button, Empty, Typography } from 'antd'
+import { Plus } from 'lucide-react'
+import type { DocumentsResponse } from '@/pages/document/core'
 import { QUERY_KEY } from '@/constants'
 import { useToggle } from '@/hooks'
 import {
@@ -5,11 +10,7 @@ import {
   DocumentCardSkeleton,
   UploadDocumentModal,
 } from '@/pages/document/components'
-import type { DocumentsResponse } from '@/pages/document/core'
 import { documentsService } from '@/services'
-import { useQuery } from '@tanstack/react-query'
-import { Button, Empty, Typography } from 'antd'
-import { Plus } from 'lucide-react'
 
 const { Title, Text } = Typography
 
@@ -21,9 +22,12 @@ const Document = () => {
   } = useQuery<DocumentsResponse>({
     queryKey: [QUERY_KEY.DOCUMENTS],
     queryFn: documentsService.getDocuments,
-    refetchOnMount: (query) => !query.state.data,
+    // Also refetch after an upload made from the dashboard
+    refetchOnMount: (query) =>
+      !query.state.data || query.state.isInvalidated,
   })
 
+  const { documentId } = useSearch({ from: '/_authenticated/documents' })
   const documents = documentsResponse?.documents || []
 
   const { value: isUploadModalOpen, open, close } = useToggle(false)
@@ -76,6 +80,7 @@ const Document = () => {
       <UploadDocumentModal
         open={isUploadModalOpen}
         onCancel={handleCloseUploadModal}
+        documentId={documentId}
       />
     </main>
   )

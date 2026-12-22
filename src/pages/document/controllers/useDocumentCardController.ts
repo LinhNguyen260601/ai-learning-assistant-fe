@@ -13,6 +13,7 @@ const useDocumentCardController = (documentId: string) => {
       mutationFn: documentsService.deleteDocument,
       onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: [QUERY_KEY.DOCUMENTS] })
+        queryClient.invalidateQueries({ queryKey: [QUERY_KEY.DASHBOARD] })
       },
     },
   )

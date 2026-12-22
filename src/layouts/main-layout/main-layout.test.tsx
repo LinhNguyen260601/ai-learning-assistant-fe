@@ -41,8 +41,6 @@ describe('MainLayout', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Open menu' }))
     const dialog = await screen.findByRole('dialog')
     fireEvent.click(await screen.findByRole('link', { name: 'Documents' }))
-    await waitFor(() =>
-      expect(dialog.closest('.ant-drawer-open')).toBeNull(),
-    )
+    await waitFor(() => expect(dialog.closest('.ant-drawer-open')).toBeNull())
   })
 })

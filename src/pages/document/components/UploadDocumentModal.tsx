@@ -1,4 +1,3 @@
-import { useSearch } from '@tanstack/react-router'
 import { Button, Form, Input, Modal, Typography, Upload } from 'antd'
 import { Upload as UploadIcon } from 'lucide-react'
 import {
@@ -15,12 +14,15 @@ const { Dragger } = Upload
 interface UploadDocumentModalProps {
   open: boolean
   onCancel: () => void
+  /** Fills the form from an existing document */
+  documentId?: string
 }
 
-const UploadDocumentModal = ({ open, onCancel }: UploadDocumentModalProps) => {
-  const search = useSearch({ from: '/_authenticated/documents' })
-  const documentId = (search as { documentId?: string }).documentId || ''
-
+const UploadDocumentModal = ({
+  open,
+  onCancel,
+  documentId = '',
+}: UploadDocumentModalProps) => {
   const {
     form,
     uploadProps,

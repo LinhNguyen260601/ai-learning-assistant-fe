@@ -1,5 +1,8 @@
-import { cleanup } from '@testing-library/react'
+import { cleanup, configure } from '@testing-library/react'
 import { afterEach, vi } from 'vitest'
+
+// Lazily loaded parts can take over a second when the machine is busy
+configure({ asyncUtilTimeout: 4000 })
 
 // jsdom does not implement these browser features
 window.matchMedia = (query: string) =>

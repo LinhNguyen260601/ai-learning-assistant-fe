@@ -28,6 +28,7 @@ const useUploadDocumentModalController = (
       mutationFn: documentsService.uploadDocument,
       onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: [QUERY_KEY.DOCUMENTS] })
+        queryClient.invalidateQueries({ queryKey: [QUERY_KEY.DASHBOARD] })
         message.success('Document uploaded successfully')
         handleCancel()
       },
