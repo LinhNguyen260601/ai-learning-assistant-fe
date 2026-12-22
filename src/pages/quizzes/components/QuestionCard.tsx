@@ -28,7 +28,7 @@ const QuestionCard: React.FC<QuestionCardProps> = ({
 
         {/* Question Text */}
         <div className="flex-1">
-          <Title level={4} className="mb-0! text-xl! font-bold! text-gray-900!">
+          <Title level={2} className="mb-0! text-xl! font-bold! text-gray-900!">
             {currentQuestion.question}
           </Title>
         </div>
@@ -37,6 +37,7 @@ const QuestionCard: React.FC<QuestionCardProps> = ({
       {/* Answer Options */}
       <Radio.Group
         value={selectedAnswer}
+        aria-label={currentQuestion.question}
         onChange={onAnswerSelect}
         className="w-full"
       >
@@ -55,6 +56,7 @@ const QuestionCard: React.FC<QuestionCardProps> = ({
               >
                 <Radio
                   value={option}
+                  aria-label={option}
                   className={cn(
                     'shrink-0',
                     isSelected && 'text-(--ant-color-primary)!',

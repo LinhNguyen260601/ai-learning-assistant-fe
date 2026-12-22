@@ -37,7 +37,7 @@ const QuestionResultCard = ({ result }: QuestionResultCardProps) => {
         </div>
 
         <Title
-          level={4}
+          level={3}
           className="mb-0! text-lg! font-bold! text-gray-900! flex-1"
         >
           {result.question}
@@ -86,7 +86,7 @@ const QuestionResultCard = ({ result }: QuestionResultCardProps) => {
 
               <Activity mode={showUserAnswerBadge ? 'visible' : 'hidden'}>
                 <Tag
-                  className="bg-red-500! text-white! border-none! rounded-full! px-3! py-1! flex! items-center gap-1.5!"
+                  className="bg-red-600! text-white! border-none! rounded-full! px-3! py-1! flex! items-center gap-1.5!"
                   icon={<X size={14} />}
                 >
                   Your Answer

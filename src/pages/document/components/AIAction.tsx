@@ -58,7 +58,7 @@ const AIAction = () => {
               <BookOpen size={24} className="text-blue-600" />
             </div>
             <article className="flex-1 min-w-0">
-              <Title level={4} className="mb-1! font-semibold!">
+              <Title level={3} className="mb-1! text-xl! font-semibold!">
                 Generate Summary
               </Title>
               <Text className="text-gray-600 text-sm block">
@@ -84,7 +84,7 @@ const AIAction = () => {
               <Lightbulb size={24} className="text-yellow-600" />
             </div>
             <article className="flex-1 min-w-0">
-              <Title level={4} className="mb-1! font-semibold!">
+              <Title level={3} className="mb-1! text-xl! font-semibold!">
                 Explain a Concept
               </Title>
               <Text className="text-gray-600 text-sm block mb-3">

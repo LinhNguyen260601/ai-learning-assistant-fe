@@ -38,7 +38,7 @@ const QuizTakingHeader = ({
       <Text className="text-base text-gray-700!">{answeredCount} answered</Text>
     </div>
 
-    <Progress percent={Number(progress)} />
+    <Progress percent={Number(progress)} aria-label="Quiz progress" />
   </header>
 )
 

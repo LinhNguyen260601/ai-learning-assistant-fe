@@ -47,7 +47,7 @@ const DocumentCard = ({ document }: DocumentCardProps) => {
 
             <div className="flex-1 min-w-0">
               <Title
-                level={4}
+                level={2}
                 className="mb-2! text-lg! font-bold! text-gray-900!"
               >
                 {document.title}
@@ -67,7 +67,7 @@ const DocumentCard = ({ document }: DocumentCardProps) => {
                 <Tag
                   color="green"
                   icon={<Lightbulb size={14} />}
-                  className="flex! items-center gap-1"
+                  className="flex! items-center gap-1 text-green-800!"
                 >
                   {document.quizCount || 0} Quizzes
                 </Tag>

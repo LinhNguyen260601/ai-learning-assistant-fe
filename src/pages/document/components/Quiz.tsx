@@ -61,7 +61,7 @@ const QuizComponent = ({ quiz }: QuizProps) => {
           {/* Title and Date */}
           <article className="flex-1 min-w-0">
             <Title
-              level={4}
+              level={2}
               className="mb-2! text-lg! font-bold! text-gray-900!"
             >
               {quiz.title || 'Quiz'}

@@ -34,7 +34,7 @@ const FlashcardSetCard = ({ flashcardSet }: FlashcardSetCardProps) => {
 
           <article className="flex-1 min-w-0">
             <Typography.Title
-              level={4}
+              level={2}
               className="mb-1! text-lg! font-bold! text-gray-900!"
             >
               Flashcard Set
@@ -64,7 +64,11 @@ const FlashcardSetCard = ({ flashcardSet }: FlashcardSetCardProps) => {
             {reviewedCount}/{cardCount} reviewed
           </Typography.Text>
         </div>
-        <Progress percent={progressPercentage} className="mb-4" />
+        <Progress
+          percent={progressPercentage}
+          className="mb-4"
+          aria-label="Cards reviewed"
+        />
 
         {/* Study Now Button */}
 
