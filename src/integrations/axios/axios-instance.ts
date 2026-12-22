@@ -121,7 +121,8 @@ if (typeof window !== 'undefined') {
     if (event.key !== 'auth-storage') return
 
     const hadSession = !!useAuthStore.getState().token
-    void useAuthStore.persist.rehydrate().then(() => {
+    // rehydrate() returns void or a Promise depending on the storage type
+    void Promise.resolve(useAuthStore.persist.rehydrate()).then(() => {
       const hasSession = !!useAuthStore.getState().token
       if (hadSession && !hasSession && !isLoggingOut) {
         isLoggingOut = true
