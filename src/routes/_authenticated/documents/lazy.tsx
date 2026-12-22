@@ -3,7 +3,7 @@ import {
   createLazyFileRoute,
   useLocation,
 } from '@tanstack/react-router'
-import { Document } from '@/pages'
+import Document from '@/pages/document'
 import { DocumentCardSkeleton } from '@/pages/document/components'
 
 export const Route = createLazyFileRoute('/_authenticated/documents')({

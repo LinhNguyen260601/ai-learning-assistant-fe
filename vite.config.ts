@@ -27,12 +27,6 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
-  define: {
-    // Ensure devtools are excluded in production
-    'import.meta.env.PROD': JSON.stringify(
-      process.env.NODE_ENV === 'production',
-    ),
-  },
   build: {
     chunkSizeWarningLimit: 1000,
     minify: 'esbuild',

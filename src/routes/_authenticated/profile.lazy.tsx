@@ -1,4 +1,4 @@
-import { Profile } from '@/pages'
+import Profile from '@/pages/profile'
 import { ProfileSkeleton } from '@/pages/profile/components'
 import { createLazyFileRoute } from '@tanstack/react-router'
 

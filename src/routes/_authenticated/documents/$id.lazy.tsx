@@ -1,6 +1,6 @@
 import { createLazyFileRoute } from '@tanstack/react-router'
 import { Spin } from 'antd'
-import { DocumentDetails } from '@/pages'
+import DocumentDetails from '@/pages/document/document-details'
 
 export const Route = createLazyFileRoute('/_authenticated/documents/$id')({
   component: DocumentDetails,
