@@ -8,6 +8,9 @@ export const theme: ThemeConfig = {
   token: {
     colorPrimary: tokens.primary,
     colorLink: tokens.primary,
+    // antd draws its focus ring with these two; keep it equal to styles.css
+    colorPrimaryBorder: tokens.primary,
+    lineWidthFocus: 2,
     colorInfo: tokens.primary,
     colorSuccess: tokens.primary,
     colorError: tokens.danger,

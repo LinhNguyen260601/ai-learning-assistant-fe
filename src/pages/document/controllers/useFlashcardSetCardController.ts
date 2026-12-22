@@ -12,6 +12,7 @@ const useFlashcardSetCardController = (flashcardSetId: string) => {
     useMutation({
       mutationFn: flashcardsService.deleteFlashcardSet,
       onSuccess: () => {
+        queryClient.invalidateQueries({ queryKey: [QUERY_KEY.DOCUMENTS] })
         queryClient.invalidateQueries({
           queryKey: [QUERY_KEY.FLASHCARD_SETS],
         })

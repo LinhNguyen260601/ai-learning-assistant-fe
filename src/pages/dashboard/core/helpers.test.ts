@@ -16,16 +16,17 @@ const recent = {
   ],
 }
 
-it('lists activity newest first, with undated items last', () => {
-  const activity = toRecentActivity(recent)
-  expect(activity.map(({ id }) => id)).toEqual(['d2', 'q1', 'd1', 'q2'])
-  expect(activity.at(-1)?.date).toBeNull()
+it('lists activity newest first, without quizzes nobody has taken', () => {
+  expect(toRecentActivity(recent).map(({ id }) => id)).toEqual([
+    'd2',
+    'q1',
+    'd1',
+  ])
 })
 
 it('points every item at its document', () => {
   expect(toRecentActivity(recent).map(({ documentId }) => documentId)).toEqual([
     'd2',
-    'd1',
     'd1',
     'd1',
   ])

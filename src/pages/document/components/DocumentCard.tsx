@@ -50,7 +50,9 @@ const DocumentCard = ({ document }: { document: Document }) => {
       <ul className="mt-auto flex flex-wrap gap-x-5 gap-y-1 pt-4 text-small">
         <li className="flex items-center gap-1.5">
           <BookOpen size={16} className="text-primary" aria-hidden="true" />
-          {flashcardCount} {flashcardCount === 1 ? 'flashcard' : 'flashcards'}
+          {/* The API counts sets here, not single cards */}
+          {flashcardCount}{' '}
+          {flashcardCount === 1 ? 'flashcard set' : 'flashcard sets'}
         </li>
         <li className="flex items-center gap-1.5">
           <ClipboardCheck

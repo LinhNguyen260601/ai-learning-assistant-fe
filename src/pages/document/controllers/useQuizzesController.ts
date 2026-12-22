@@ -23,7 +23,8 @@ const useQuizzesController = () => {
   const {
     data: quizzes = [],
     isLoading,
-    isError,
+    // Only when there is nothing to show; a failed refetch keeps the old list
+    isLoadingError: isError,
     refetch,
   } = useQuery<Array<QuizByDocumentIdResponse>>({
     queryKey: [QUERY_KEY.QUIZZES, documentId],
@@ -35,6 +36,7 @@ const useQuizzesController = () => {
     useMutation({
       mutationFn: aiService.generateQuiz,
       onSuccess: () => {
+        queryClient.invalidateQueries({ queryKey: [QUERY_KEY.DOCUMENTS] })
         queryClient.invalidateQueries({
           queryKey: [QUERY_KEY.QUIZZES, documentId],
         })

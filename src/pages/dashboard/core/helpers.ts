@@ -16,7 +16,7 @@ const toDate = (value: string | null): Date | null => {
 
 const getTime = (date: Date | null) => date?.getTime() ?? 0
 
-/** Merges documents and quizzes into one list, newest first */
+/** Merges opened documents and taken quizzes into one list, newest first */
 export const toRecentActivity = ({
   documents,
   quizzes,
@@ -31,15 +31,18 @@ export const toRecentActivity = ({
         date: toDate(document.lastAccessed),
       }),
     ),
-    ...quizzes.map(
-      (quiz): ActivityItemProps => ({
-        id: quiz._id,
-        type: 'quiz',
-        title: quiz.title,
-        documentId: quiz.documentId,
-        date: toDate(quiz.completedAt),
-      }),
-    ),
+    // The API also sends quizzes nobody has taken yet
+    ...quizzes
+      .filter(({ completedAt }) => completedAt)
+      .map(
+        (quiz): ActivityItemProps => ({
+          id: quiz._id,
+          type: 'quiz',
+          title: quiz.title,
+          documentId: quiz.documentId,
+          date: toDate(quiz.completedAt),
+        }),
+      ),
   ].sort((a, b) => getTime(b.date) - getTime(a.date))
 
 export const getLatestDocument = (

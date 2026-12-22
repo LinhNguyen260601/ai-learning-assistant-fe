@@ -1,8 +1,9 @@
 import { readFileSync } from 'node:fs'
 import { render, screen } from '@testing-library/react'
-import { Button, message } from 'antd'
+import { Button, theme as antdTheme, message } from 'antd'
 import { describe, expect, it } from 'vitest'
 import { AntdConfigProvider } from '@/integrations/antd/root-provider'
+import { theme } from '@/integrations/antd/theme'
 import { tokens } from '@/integrations/antd/tokens'
 
 const css = readFileSync('src/styles.css', 'utf8')
@@ -34,6 +35,13 @@ describe('design values', () => {
   ])('CSS --%s matches the antd token', (name, value) => {
     expect(cssVariable(name)).toBe(value.toLowerCase())
   })
+})
+
+it('gives antd controls the same focus ring as the rest of the app', () => {
+  const { lineWidthFocus, colorPrimaryBorder } = antdTheme.getDesignToken(theme)
+  expect(css).toContain('outline: 2px solid var(--color-primary)')
+  expect(lineWidthFocus).toBe(2)
+  expect(colorPrimaryBorder.toLowerCase()).toBe(tokens.primary.toLowerCase())
 })
 
 describe('style layers', () => {

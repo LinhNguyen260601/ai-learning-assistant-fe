@@ -14,6 +14,7 @@ const useDocumentCardController = (documentId: string) => {
       onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: [QUERY_KEY.DOCUMENTS] })
         queryClient.invalidateQueries({ queryKey: [QUERY_KEY.DASHBOARD] })
+        queryClient.invalidateQueries({ queryKey: [QUERY_KEY.FLASHCARD_SETS] })
         close()
       },
     },

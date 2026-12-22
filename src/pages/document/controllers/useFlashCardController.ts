@@ -27,12 +27,13 @@ const useFlashCardController = () => {
   const {
     data: flashcardSetsResponse,
     isLoading,
-    isError,
+    // Only when there is nothing to show; a failed refetch keeps the old list
+    isLoadingError: isError,
     refetch,
   } = useQuery({
     queryKey: [QUERY_KEY.FLASHCARD_SETS],
     queryFn: flashcardsService.getFlashcardSets,
-    refetchOnMount: (query) => !query.state.data,
+    refetchOnMount: (query) => !query.state.data || query.state.isInvalidated,
   })
 
   const { mutate: toggleStarFlashcardMutation } = useMutation({
@@ -85,12 +86,40 @@ const useFlashCardController = () => {
     },
   })
 
+  const { mutate: reviewFlashcardMutation } = useMutation({
+    mutationFn: flashcardsService.reviewFlashcard,
+    onSuccess: (_data, cardId) => {
+      // Updates the "reviewed" count without loading every set again
+      queryClient.setQueryData<FlashcardSetsResponse>(
+        [QUERY_KEY.FLASHCARD_SETS],
+        (current) =>
+          current && {
+            ...current,
+            flashcardSets: current.flashcardSets.map((set) => ({
+              ...set,
+              cards: set.cards.map((card) =>
+                card._id === cardId
+                  ? {
+                      ...card,
+                      lastReviewed: new Date().toISOString(),
+                      reviewCount: card.reviewCount + 1,
+                    }
+                  : card,
+              ),
+            })),
+          },
+      )
+    },
+  })
+
   const {
     mutate: generateFlashcardsMutation,
     isPending: isGeneratingFlashcards,
   } = useMutation({
     mutationFn: aiService.generateFlashcards,
     onSuccess: () => {
+      // The documents list shows how many sets each document has
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEY.DOCUMENTS] })
       queryClient.invalidateQueries({
         queryKey: [QUERY_KEY.FLASHCARD_SETS],
       })
@@ -157,9 +186,9 @@ const useFlashCardController = () => {
   const handleFlip = useCallback(() => {
     toggle()
     if (!isFlipped && currentCard?._id) {
-      flashcardsService.reviewFlashcard(currentCard._id)
+      reviewFlashcardMutation(currentCard._id)
     }
-  }, [isFlipped, currentCard?._id, toggle])
+  }, [isFlipped, currentCard?._id, toggle, reviewFlashcardMutation])
 
   const handlePrevious = () => {
     if (currentIndex > 0) {

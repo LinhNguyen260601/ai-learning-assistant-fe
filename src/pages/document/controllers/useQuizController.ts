@@ -12,6 +12,7 @@ const useQuizController = (quiz: QuizByDocumentIdResponse) => {
   const { mutate: deleteQuizMutation, isPending: isDeleting } = useMutation({
     mutationFn: quizService.deleteQuiz,
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEY.DOCUMENTS] })
       queryClient.invalidateQueries({
         queryKey: [QUERY_KEY.QUIZZES, quiz.documentId],
       })

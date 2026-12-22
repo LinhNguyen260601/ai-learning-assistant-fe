@@ -16,7 +16,8 @@ const route = {
 it('asks before deleting a document', async () => {
   getDocuments.mockResolvedValue({ documents: [makeDocument()], count: 1 })
   deleteDocument.mockResolvedValue(undefined as never)
-  renderWithProviders(<Documents />, route)
+  const { queryClient } = renderWithProviders(<Documents />, route)
+  queryClient.setQueryData(['flashcard-sets'], { flashcardSets: [] })
   fireEvent.click(
     await screen.findByRole('button', { name: 'More options for Biology' }),
   )
@@ -25,6 +26,12 @@ it('asks before deleting a document', async () => {
   expect(deleteDocument).not.toHaveBeenCalled()
   fireEvent.click(within(dialog).getByRole('button', { name: 'Delete' }))
   await waitFor(() => expect(deleteDocument.mock.calls[0][0]).toBe('d1'))
+  // The document's flashcard sets are gone too
+  await waitFor(() =>
+    expect(queryClient.getQueryState(['flashcard-sets'])?.isInvalidated).toBe(
+      true,
+    ),
+  )
 })
 
 it('offers an upload when empty', async () => {
@@ -65,4 +72,13 @@ it('shows one clear error when no file was chosen', async () => {
   fireEvent.click(await screen.findByRole('button', { name: 'Upload' }))
   expect(await screen.findByText('Please upload a PDF file')).toBeTruthy()
   expect(screen.queryByText(/validation error/i)).toBeNull()
+})
+
+it('counts flashcard sets, not single cards', async () => {
+  getDocuments.mockResolvedValue({
+    documents: [makeDocument({ flashcardCount: 1 })],
+    count: 1,
+  })
+  renderWithProviders(<Documents />, route)
+  expect(await screen.findByText('1 flashcard set')).toBeTruthy()
 })
