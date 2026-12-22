@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useParams } from '@tanstack/react-router'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import type { TextAreaRef } from 'antd/es/input/TextArea'
 import type { ChatHistoryResponse, Message } from '@/pages/document/core'
 import { aiService } from '@/services'
 import { QUERY_KEY } from '@/constants'
@@ -12,11 +13,17 @@ const useChatController = () => {
   const [inputValue, setInputValue] = useState('')
   const [messages, setMessages] = useState<Array<Message>>([])
 
+  const inputRef = useRef<TextAreaRef>(null)
   const messagesEndRef = useRef<HTMLDivElement>(null)
   const queryClient = useQueryClient()
 
   const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
+    const prefersReducedMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)',
+    ).matches
+    messagesEndRef.current?.scrollIntoView({
+      behavior: prefersReducedMotion ? 'auto' : 'smooth',
+    })
   }
 
   const {
@@ -60,6 +67,11 @@ const useChatController = () => {
     setInputValue(event.target.value)
   }
 
+  const handleStarterClick = (question: string) => {
+    setInputValue(question)
+    inputRef.current?.focus()
+  }
+
   const handleSend = useCallback(() => {
     if (!inputValue.trim() || isSending) return
 
@@ -71,6 +83,11 @@ const useChatController = () => {
 
   const handleKeyPress = useCallback(
     (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
+      // Enter also confirms a word in Vietnamese and other input methods.
+      // Safari reports that key press as 229 instead of setting `isComposing`
+      const { isComposing, keyCode } = event.nativeEvent
+      if (isComposing || keyCode === 229) return
+
       if (event.key === 'Enter' && !event.shiftKey) {
         event.preventDefault()
         handleSend()
@@ -81,6 +98,7 @@ const useChatController = () => {
 
   return {
     messages,
+    inputRef,
     isSending,
     inputValue,
     isLoadingChatHistory,
@@ -88,6 +106,7 @@ const useChatController = () => {
     handleSend,
     handleKeyPress,
     handleInputChange,
+    handleStarterClick,
   }
 }
 

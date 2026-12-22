@@ -60,3 +60,9 @@ export const QUIZ_NUM_QUESTIONS_RULES: Array<Rule> = [
     },
   },
 ]
+
+export const CHAT_STARTERS = [
+  'What are the main ideas in this document?',
+  'Explain the hardest part in simple terms',
+  'What should I remember for a test?',
+]
