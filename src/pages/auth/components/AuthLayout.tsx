@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Robot } from '@/components'
+import Robot from '@/components/Robot'
 
 interface AuthLayoutProps {
   title: string

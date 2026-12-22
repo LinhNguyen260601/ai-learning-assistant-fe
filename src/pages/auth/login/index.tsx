@@ -1,22 +1,27 @@
 import { Link } from '@tanstack/react-router'
 import { Button, Form, Input } from 'antd'
 import AuthLayout from '@/pages/auth/components/AuthLayout'
+import { LOGIN_COPY } from '@/pages/auth/copy'
 import {
   EMAIL_FORM_RULES,
   PASSWORD_FORM_RULES,
   useLoginController,
 } from '@/pages/auth/login/core'
-import { hasFormErrors } from '@/utils'
+import { preloadAuthService } from '@/pages/auth/core/auth-service'
+import { hasFormErrors } from '@/utils/form'
 
 const Login = () => {
   const { form, onFinish, isPending } = useLoginController()
 
   return (
-    <AuthLayout
-      title="Welcome back"
-      description="Sign in to continue studying your documents."
-    >
-      <Form form={form} onFinish={onFinish} layout="vertical" size="large">
+    <AuthLayout {...LOGIN_COPY}>
+      <Form
+        form={form}
+        onFinish={onFinish}
+        onFocus={preloadAuthService}
+        layout="vertical"
+        size="large"
+      >
         <Form.Item name="email" required label="Email" rules={EMAIL_FORM_RULES}>
           <Input autoComplete="email" placeholder="name@example.com" />
         </Form.Item>

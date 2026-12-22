@@ -4,6 +4,7 @@ import { Form } from 'antd'
 import { useCallback } from 'react'
 import type { User } from '@/types'
 import { useAuthStore } from '@/stores'
+import { showLoadError } from '@/pages/auth/core/auth-service'
 
 export const useRegisterController = () => {
   const [form] = Form.useForm()
@@ -15,6 +16,7 @@ export const useRegisterController = () => {
       const token = useAuthStore.getState().token
       if (token) navigate({ to: '/dashboard', replace: true })
     },
+    onError: showLoadError,
   })
 
   const onFinish = useCallback(

@@ -39,17 +39,16 @@ declare module '@tanstack/react-router' {
   }
 }
 
-// Render the app
 const rootElement = document.getElementById('app')
-if (rootElement && !rootElement.innerHTML) {
-  const root = ReactDOM.createRoot(rootElement)
-  const auth = useAuthStore.getState()
+
+const renderApp = () => {
+  if (!rootElement) return
 
   const routerContext: Partial<MyRouterContext> = {
-    auth,
+    auth: useAuthStore.getState(),
   }
 
-  root.render(
+  ReactDOM.createRoot(rootElement).render(
     <StrictMode>
       <TanStackQueryProvider.Provider {...TanStackQueryProviderContext}>
         <AntdConfigProvider>
@@ -58,6 +57,16 @@ if (rootElement && !rootElement.innerHTML) {
       </TanStackQueryProvider.Provider>
     </StrictMode>,
   )
+}
+
+if (rootElement?.hasChildNodes()) {
+  // Pages with a first screen in their HTML (see src/prerender) keep it until
+  // their code has loaded; rendering earlier would blank the page. Do not use a
+  // top-level `await` here: page chunks import from this file, so both would
+  // wait for each other forever.
+  router.load().then(renderApp, renderApp)
+} else {
+  renderApp()
 }
 
 // If you want to start measuring performance in your app, pass a function
