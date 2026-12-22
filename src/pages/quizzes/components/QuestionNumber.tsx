@@ -8,49 +8,41 @@ interface QuestionNumberProps {
   onQuestionNumberClick: (index: number) => () => void
 }
 
-const QuestionNumber: React.FC<QuestionNumberProps> = ({
+const QuestionNumber = ({
   questions,
   selectedAnswers,
   currentQuestionIndex,
   onQuestionNumberClick,
-}) => {
-  return (
-    <div className="flex items-center gap-2">
-      {questions.map((_, index) => {
-        const isAnswered = !!selectedAnswers[index]
-        const isCurrent = index === currentQuestionIndex
+}: QuestionNumberProps) => (
+  <ol className="flex flex-wrap justify-center gap-2">
+    {questions.map((_, index) => {
+      const isAnswered = !!selectedAnswers[index]
+      const isCurrent = index === currentQuestionIndex
+      // Questions open in order: every earlier one needs an answer first
+      const isReachable = questions
+        .slice(0, index)
+        .every((__, previous) => !!selectedAnswers[previous])
 
-        const allPreviousAnswered =
-          index === 0 ||
-          Array.from({ length: index }, (__, prevIdx) => prevIdx).every(
-            (prevIndex) => !!selectedAnswers[prevIndex],
-          )
-
-        const isDisabled = !isAnswered && !allPreviousAnswered
-
-        return (
+      return (
+        <li key={index}>
           <button
-            key={index}
             type="button"
             onClick={onQuestionNumberClick(index)}
+            disabled={!isAnswered && !isReachable}
+            aria-label={`Question ${index + 1}${isAnswered ? ', answered' : ''}`}
+            aria-current={isCurrent ? 'step' : undefined}
             className={cn(
-              'size-10 rounded-full flex items-center justify-center font-semibold transition-all',
-              isCurrent
-                ? 'text-white bg-(--ant-color-primary)! cursor-pointer'
-                : isAnswered
-                  ? 'text-gray-700 bg-gray-200 cursor-pointer'
-                  : isDisabled
-                    ? 'text-gray-400 bg-gray-50 cursor-not-allowed opacity-50'
-                    : 'text-gray-400 bg-gray-50 cursor-pointer',
+              'size-10 cursor-pointer rounded-control border border-line bg-white font-semibold tabular-nums disabled:cursor-not-allowed disabled:border-transparent disabled:bg-transparent disabled:font-normal disabled:text-muted',
+              isAnswered && 'border-primary-soft bg-primary-soft text-primary',
+              isCurrent && 'border-primary bg-primary text-white',
             )}
-            disabled={isDisabled}
           >
             {index + 1}
           </button>
-        )
-      })}
-    </div>
-  )
-}
+        </li>
+      )
+    })}
+  </ol>
+)
 
 export default QuestionNumber

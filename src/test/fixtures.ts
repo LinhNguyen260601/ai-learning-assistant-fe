@@ -1,5 +1,5 @@
 import type { DashboardResponse } from '@/pages/dashboard/core'
-import type { Document, FlashcardSet, Quiz } from '@/types'
+import type { Document, FlashcardSet, Quiz, QuizDetail } from '@/types'
 import { DocumentStatus } from '@/types'
 
 export const makeDocument = (overrides: Partial<Document> = {}): Document => ({
@@ -61,4 +61,19 @@ export const makeFlashcardSet = (cardCount = 3): FlashcardSet => ({
   })),
   createdAt: '2026-12-10T12:00:00Z',
   updatedAt: '2026-12-10T12:00:00Z',
+})
+
+export const makeQuizDetail = (
+  overrides: Partial<QuizDetail> = {},
+): QuizDetail => ({
+  ...makeQuiz(),
+  userId: 'u1',
+  questions: ['First?', 'Second?', 'Third?'].map((question) => ({
+    question,
+    options: ['A', 'B', 'C'],
+    correctAnswer: 'A',
+  })),
+  totalQuestions: 3,
+  userAnswers: [],
+  ...overrides,
 })

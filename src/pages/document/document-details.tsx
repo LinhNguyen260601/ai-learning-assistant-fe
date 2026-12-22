@@ -137,7 +137,7 @@ const DocumentDetails = () => {
         className="min-h-0 flex-1 [&>div>div]:h-full"
         classNames={{
           header:
-            'border-b border-line bg-white px-4 py-2 before:hidden sm:px-6 lg:gap-6 lg:py-3 lg:*:first:min-w-0 lg:*:first:flex-1 lg:*:nth-2:flex-none',
+            'border-b border-line bg-white py-2 before:hidden lg:gap-6 lg:px-6 lg:py-3 lg:*:first:min-w-0 lg:*:first:flex-1 lg:*:nth-2:flex-none',
           item: 'rounded-control has-aria-selected:bg-primary-soft',
           indicator: 'hidden',
           content: 'h-full overflow-y-auto',

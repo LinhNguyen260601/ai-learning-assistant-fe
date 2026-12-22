@@ -18,11 +18,6 @@ const useQuizController = (quiz: QuizByDocumentIdResponse) => {
     },
   })
 
-  const handleDeleteClick = (event: React.MouseEvent) => {
-    event.stopPropagation()
-    open()
-  }
-
   const handleDeleteConfirm = useCallback(() => {
     deleteQuizMutation(quiz._id)
     close()
@@ -35,7 +30,7 @@ const useQuizController = (quiz: QuizByDocumentIdResponse) => {
   return {
     isDeleting,
     isDeleteModalOpen,
-    handleDeleteClick,
+    handleDeleteClick: open,
     handleDeleteConfirm,
     handleDeleteCancel,
   }

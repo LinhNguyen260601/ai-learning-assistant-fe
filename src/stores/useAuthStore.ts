@@ -38,7 +38,8 @@ const useAuthStore = create<AuthStore>()(
           set({ user, token, refreshToken })
         },
         login: async (payload: Pick<User, 'email' | 'password'>) => {
-          const { user, token, refreshToken } = await authService.login(payload)
+          const { user, token, refreshToken } =
+            await authService.login(payload)
           set({ user, token, refreshToken })
         },
         logout: () => {

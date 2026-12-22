@@ -49,12 +49,7 @@ const Sidebar = ({ collapsed }: { collapsed: boolean }) => (
       collapsed ? 'w-20' : 'w-58',
     )}
   >
-    <div
-      className={cn(
-        'flex h-16 items-center px-5',
-        collapsed && 'justify-center px-0',
-      )}
-    >
+    <div className="flex h-16 items-center justify-center">
       <Logo variant="mark" className="size-11" />
     </div>
     <SidebarNav collapsed={collapsed} />

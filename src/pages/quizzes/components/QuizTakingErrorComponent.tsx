@@ -1,20 +1,15 @@
-import { Link } from '@tanstack/react-router'
-import { Button, Result } from 'antd'
+import { StateMessage } from '@/components'
+import BackToDocument from '@/pages/quizzes/components/BackToDocument'
 
-const QuizTakingErrorComponent = ({ documentId }: { documentId: string }) => {
-  return (
-    <Result
-      status="404"
-      title="Quiz Not Found"
-      subTitle="Sorry, the quiz you are looking for does not exist."
-      className="mt-[10%]"
-      extra={
-        <Link to="/documents/$id" params={{ id: documentId }}>
-          <Button type="primary">Back to Document</Button>
-        </Link>
-      }
+const QuizTakingErrorComponent = ({ documentId }: { documentId: string }) => (
+  <main className="p-4 sm:p-8">
+    <StateMessage
+      robot
+      title="This quiz did not load"
+      description="The quiz may have been deleted, or the connection dropped."
+      action={<BackToDocument documentId={documentId} />}
     />
-  )
-}
+  </main>
+)
 
 export default QuizTakingErrorComponent

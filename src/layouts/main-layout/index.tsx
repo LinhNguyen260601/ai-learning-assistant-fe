@@ -24,8 +24,8 @@ const MainLayout = () => {
           onClose={closeDrawer}
           placement="left"
           size={280}
-          title={<Logo variant="mark" className="size-11" />}
-          classNames={{ body: 'p-0', wrapper: 'shadow-none' }}
+          title={<Logo variant="mark" className="mx-auto size-11" />}
+          classNames={{ body: 'p-0', title: 'pr-9', wrapper: 'shadow-none' }}
         >
           <SidebarNav collapsed={false} onNavigate={closeDrawer} />
         </Drawer>
