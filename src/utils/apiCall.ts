@@ -4,7 +4,9 @@ import isArray from 'lodash/isArray'
 import isString from 'lodash/isString'
 import type { AxiosResponse } from 'axios'
 import type { API } from '@/types'
-import axiosInstance from '@/integrations/axios/axios-instance'
+import axiosInstance, {
+  SESSION_EXPIRED,
+} from '@/integrations/axios/axios-instance'
 
 /**
  * Extracts a  error message from an AxiosError.
@@ -64,7 +66,10 @@ export const apiCall = async <TRequest = any, TResponse = any>({
     return response.data
   } catch (error) {
     console.log(isShowError)
-    if (isShowError)
+    // An ended session already shows its own message.
+    const isSessionExpired =
+      error instanceof AxiosError && SESSION_EXPIRED in error
+    if (isShowError && !isSessionExpired)
       message.open({
         type: 'error',
         content: getErrorMessage(error),
