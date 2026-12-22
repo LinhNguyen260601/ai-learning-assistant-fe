@@ -5,6 +5,7 @@ import { useCallback } from 'react'
 import type { User } from '@/types'
 import { useAuthStore } from '@/stores'
 import { showLoadError } from '@/pages/auth/core/auth-service'
+import { useSleepingServer } from '@/pages/auth/core/useSleepingServer'
 
 export const useRegisterController = () => {
   const [form] = Form.useForm()
@@ -18,6 +19,8 @@ export const useRegisterController = () => {
     },
     onError: showLoadError,
   })
+
+  useSleepingServer(isPending)
 
   const onFinish = useCallback(
     async (values: Pick<User, 'username' | 'email' | 'password'>) => {

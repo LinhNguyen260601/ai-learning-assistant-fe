@@ -10,6 +10,9 @@ const sessionClient = axios.create({
   timeout: 10000,
 })
 
+// The API sleeps when unused; signing in or registering is often what wakes it
+const WAKE_UP_TIMEOUT = 60000
+
 const AuthService = {
   register: async (
     payload: Pick<User, 'username' | 'email' | 'password'>,
@@ -21,6 +24,7 @@ const AuthService = {
       url: '/auth/register',
       method: 'POST',
       data: payload,
+      config: { timeout: WAKE_UP_TIMEOUT },
     })
     if (!response?.success) throw new Error(response?.message)
     message.success(response.message)
@@ -36,6 +40,7 @@ const AuthService = {
       url: '/auth/login',
       method: 'POST',
       data: payload,
+      config: { timeout: WAKE_UP_TIMEOUT },
     })
     if (!response?.success) throw new Error(response?.message)
     message.success(response.message)
