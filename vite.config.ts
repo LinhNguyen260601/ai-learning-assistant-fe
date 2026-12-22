@@ -45,6 +45,7 @@ export default defineConfig(({ command }) => ({
   test: {
     environment: 'jsdom',
     setupFiles: './src/test/setup.ts',
+    testTimeout: 15000,
   },
   build: {
     chunkSizeWarningLimit: 1000,

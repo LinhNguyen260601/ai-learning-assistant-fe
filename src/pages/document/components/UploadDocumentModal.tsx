@@ -1,14 +1,11 @@
-import { Button, Form, Input, Modal, Typography, Upload } from 'antd'
+import { Button, Form, Input, Modal, Upload } from 'antd'
 import { Upload as UploadIcon } from 'lucide-react'
 import {
   DOCUMENT_FILE_RULES,
   DOCUMENT_TITLE_RULES,
-  draggerStyle,
-  uploadIconStyle,
 } from '@/pages/document/core'
 import { useUploadDocumentModalController } from '@/pages/document/controllers'
 
-const { Text } = Typography
 const { Dragger } = Upload
 
 interface UploadDocumentModalProps {
@@ -40,7 +37,7 @@ const UploadDocumentModal = ({
   return (
     <Modal
       centered
-      title="Upload New Document"
+      title="Upload document"
       open={open}
       onCancel={handleCancel}
       loading={documentId ? isPendingDocument : false}
@@ -60,13 +57,9 @@ const UploadDocumentModal = ({
       ]}
       width={600}
     >
-      <Text className="block text-gray-600 mb-6">
-        Add a PDF document to your library
-      </Text>
-
       <Form form={form} layout="vertical">
         <Form.Item
-          label="DOCUMENT TITLE"
+          label="Document title"
           name="title"
           rules={DOCUMENT_TITLE_RULES}
         >
@@ -78,30 +71,21 @@ const UploadDocumentModal = ({
         </Form.Item>
 
         <Form.Item
-          label="PDF FILE"
+          label="PDF file"
           name="file"
           rules={DOCUMENT_FILE_RULES}
           valuePropName="fileList"
           getValueFromEvent={getValueFromEvent}
         >
-          <Dragger
-            {...uploadProps}
-            className="border-dashed!"
-            style={draggerStyle}
-            disabled={isUploading}
-          >
-            <div className="py-8">
+          <Dragger {...uploadProps} disabled={isUploading}>
+            <div className="py-6">
               <UploadIcon
-                size={48}
-                className="mx-auto mb-4 text-primary"
-                style={uploadIconStyle}
+                size={32}
+                className="mx-auto mb-3 text-primary"
+                aria-hidden="true"
               />
-              <Text className="block text-center text-base mb-2">
-                Click to upload or drag and drop
-              </Text>
-              <Text className="block text-center text-sm text-gray-500">
-                PDF up to 10MB
-              </Text>
+              <p className="font-semibold">Choose a PDF or drop it here</p>
+              <p className="mt-1 text-small text-muted">Up to 10MB</p>
             </div>
           </Dragger>
         </Form.Item>

@@ -53,7 +53,10 @@ const useUploadDocumentModalController = (
   }, [isSuccess, document])
 
   const handleSubmit = useCallback(async () => {
-    const values = await form.validateFields()
+    // The form shows its own errors, so a failed check only stops the upload
+    const values = await form.validateFields().catch(() => null)
+    if (!values) return
+
     uploadDocumentMutation({
       title: values.title,
       file: values.file[0].originFileObj as File,

@@ -1,4 +1,5 @@
 export { default as LinkButton } from './LinkButton'
+export { default as MoreMenu } from './MoreMenu'
 export { default as RequiredMark } from './RequiredMark'
 export { default as Robot } from './Robot'
 export { default as SkeletonBlock } from './SkeletonBlock'

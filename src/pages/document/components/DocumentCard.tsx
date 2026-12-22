@@ -1,17 +1,12 @@
-import { Card, Modal, Tag, Tooltip, Typography } from 'antd'
-import { BookOpen, Clock, FileText, Lightbulb, Trash2 } from 'lucide-react'
+import { Link } from '@tanstack/react-router'
+import { Modal } from 'antd'
+import { BookOpen, ClipboardCheck, FileText } from 'lucide-react'
 import type { Document } from '@/types'
+import { MoreMenu } from '@/components'
 import { useDocumentCardController } from '@/pages/document/controllers'
 import { formatFileSize, formatRelativeTime } from '@/utils/format'
-import { Link } from '@tanstack/react-router'
 
-const { Title, Text } = Typography
-
-interface DocumentCardProps {
-  document: Document
-}
-
-const DocumentCard = ({ document }: DocumentCardProps) => {
+const DocumentCard = ({ document }: { document: Document }) => {
   const {
     isDeleting,
     isDeleteModalOpen,
@@ -20,87 +15,68 @@ const DocumentCard = ({ document }: DocumentCardProps) => {
     handleDeleteCancel,
   } = useDocumentCardController(document._id)
 
-  return (
-    <>
-      <Card className="shadow-sm hover:shadow-md transition-shadow cursor-pointer relative group">
-        <button
-          type="button"
-          onClick={handleDeleteClick}
-          className="cursor-pointer absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity p-2 hover:bg-red-50 rounded-full text-red-500 hover:text-red-600 z-10"
-          aria-label="Delete document"
-        >
-          <Trash2 size={18} />
-        </button>
+  const flashcardCount = document.flashcardCount || 0
+  const quizCount = document.quizCount || 0
 
-        <Tooltip
-          key={document._id}
-          title={`Click to view details of ${document.title}`}
-        >
+  return (
+    <li className="relative flex flex-col rounded-control border border-line bg-white p-5 hover:border-primary">
+      <div className="flex items-start gap-4">
+        <span className="flex size-11 shrink-0 items-center justify-center rounded-control bg-primary-soft text-primary">
+          <FileText size={22} aria-hidden="true" />
+        </span>
+        <h2 className="min-w-0 flex-1 text-item wrap-anywhere">
+          {/* The link covers the whole card; the menu sits above it */}
           <Link
             to="/documents/$id"
             params={{ id: document._id }}
-            className="flex gap-4"
+            className="line-clamp-3 text-ink after:absolute after:inset-0 after:rounded-control"
           >
-            <div className="w-16 h-16 rounded-lg bg-linear-to-br from-blue-400 to-blue-500 flex items-center justify-center shrink-0">
-              <FileText size={32} className="text-white" />
-            </div>
-
-            <div className="flex-1 min-w-0">
-              <Title
-                level={2}
-                className="mb-2! text-lg! font-bold! text-gray-900!"
-              >
-                {document.title}
-              </Title>
-              <Text className="text-sm text-gray-500 block mb-3">
-                {formatFileSize(document.fileSize)}
-              </Text>
-
-              <div className="flex flex-wrap gap-2 mb-3">
-                <Tag
-                  color="purple"
-                  icon={<BookOpen size={14} />}
-                  className="flex! items-center gap-1"
-                >
-                  {document.flashcardCount || 0} Flashcards
-                </Tag>
-                <Tag
-                  color="green"
-                  icon={<Lightbulb size={14} />}
-                  className="flex! items-center gap-1 text-green-800!"
-                >
-                  {document.quizCount || 0} Quizzes
-                </Tag>
-              </div>
-
-              <div className="flex items-center gap-1 text-xs text-gray-500">
-                <Clock size={14} />
-                <Text className="text-xs text-gray-500">
-                  Uploaded {formatRelativeTime(new Date(document.uploadDate))}
-                </Text>
-              </div>
-            </div>
+            {document.title}
           </Link>
-        </Tooltip>
-      </Card>
+        </h2>
+        <div className="relative z-10 -mt-1.5 -mr-2.5">
+          <MoreMenu
+            label={`More options for ${document.title}`}
+            onDelete={handleDeleteClick}
+          />
+        </div>
+      </div>
+
+      <p className="mt-3 text-small text-muted">
+        {formatFileSize(document.fileSize)}, uploaded{' '}
+        {formatRelativeTime(new Date(document.uploadDate)).toLowerCase()}
+      </p>
+
+      <ul className="mt-auto flex flex-wrap gap-x-5 gap-y-1 pt-4 text-small">
+        <li className="flex items-center gap-1.5">
+          <BookOpen size={16} className="text-primary" aria-hidden="true" />
+          {flashcardCount} {flashcardCount === 1 ? 'flashcard' : 'flashcards'}
+        </li>
+        <li className="flex items-center gap-1.5">
+          <ClipboardCheck
+            size={16}
+            className="text-primary"
+            aria-hidden="true"
+          />
+          {quizCount} {quizCount === 1 ? 'quiz' : 'quizzes'}
+        </li>
+      </ul>
 
       <Modal
         centered
-        title="Delete Document"
+        title="Delete document"
         open={isDeleteModalOpen}
         onOk={handleDeleteConfirm}
         onCancel={handleDeleteCancel}
         confirmLoading={isDeleting}
         okText="Delete"
         okButtonProps={{ danger: true }}
-        cancelText="Cancel"
       >
         <p>
-          Are you sure you want to delete <strong>{document.title}</strong>?
-          This action cannot be undone.
+          Delete <strong>{document.title}</strong>? You cannot undo this.
         </p>
       </Modal>
-    </>
+    </li>
   )
 }
 

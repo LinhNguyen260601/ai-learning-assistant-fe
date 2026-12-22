@@ -1,6 +1,6 @@
-import type { Rule } from 'antd/es/form'
 import isNil from 'lodash/isNil'
 import isEmpty from 'lodash/isEmpty'
+import type { Rule } from 'antd/es/form'
 
 export const MAX_DOCUMENT_TITLE_LENGTH = 100
 export const MAX_DOCUMENT_FILE_SIZE = 10 * 1024 * 1024 // 10MB
@@ -17,15 +17,11 @@ export const DOCUMENT_FILE_RULES: Array<Rule> = [
   { required: true, message: 'Please upload a PDF file' },
   {
     validator: (_, fileList) => {
-      const file = fileList[0]
+      const file = fileList?.[0]
       if (file) {
         const maxSize = MAX_DOCUMENT_FILE_SIZE
         if (file.size > maxSize) {
-          return Promise.reject(
-            new Error(
-              `File size must be less than ${MAX_DOCUMENT_FILE_SIZE}MB`,
-            ),
-          )
+          return Promise.reject(new Error('File size must be less than 10MB'))
         }
 
         if (file.type !== 'application/pdf') {

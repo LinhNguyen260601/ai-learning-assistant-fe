@@ -14,14 +14,10 @@ const useDocumentCardController = (documentId: string) => {
       onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: [QUERY_KEY.DOCUMENTS] })
         queryClient.invalidateQueries({ queryKey: [QUERY_KEY.DASHBOARD] })
+        close()
       },
     },
   )
-
-  const handleDeleteClick = (event: React.MouseEvent) => {
-    event.stopPropagation()
-    open()
-  }
 
   const handleDeleteConfirm = useCallback(() => {
     deleteDocumentMutation(documentId)
@@ -34,7 +30,7 @@ const useDocumentCardController = (documentId: string) => {
   return {
     isDeleting,
     isDeleteModalOpen,
-    handleDeleteClick,
+    handleDeleteClick: open,
     handleDeleteConfirm,
     handleDeleteCancel,
   }
