@@ -1,14 +1,22 @@
 import { message } from 'antd'
-import type { ApiReponse, User } from '@/types'
+import axios from 'axios'
+import type { ApiReponse, AuthTokens, User } from '@/types'
 import { apiCall } from '@/utils'
+
+// Refresh and logout bypass the shared axios instance and its interceptors,
+// so a failing refresh can never trigger another refresh.
+const sessionClient = axios.create({
+  baseURL: import.meta.env.VITE_API_URL,
+  timeout: 10000,
+})
 
 const AuthService = {
   register: async (
     payload: Pick<User, 'username' | 'email' | 'password'>,
-  ): Promise<{ user: Omit<User, 'password'>; token: string }> => {
+  ): Promise<{ user: Omit<User, 'password'> } & AuthTokens> => {
     const response = await apiCall<
       Pick<User, 'username' | 'email' | 'password'>,
-      ApiReponse<{ user: Omit<User, 'password'>; token: string }>
+      ApiReponse<{ user: Omit<User, 'password'> } & AuthTokens>
     >({
       url: '/auth/register',
       method: 'POST',
@@ -20,10 +28,10 @@ const AuthService = {
   },
   login: async (
     payload: Pick<User, 'email' | 'password'>,
-  ): Promise<{ user: Omit<User, 'password'>; token: string }> => {
+  ): Promise<{ user: Omit<User, 'password'> } & AuthTokens> => {
     const response = await apiCall<
       Pick<User, 'email' | 'password'>,
-      ApiReponse<{ user: Omit<User, 'password'>; token: string }>
+      ApiReponse<{ user: Omit<User, 'password'> } & AuthTokens>
     >({
       url: '/auth/login',
       method: 'POST',
@@ -32,6 +40,20 @@ const AuthService = {
     if (!response?.success) throw new Error(response?.message)
     message.success(response.message)
     return response.data
+  },
+  refresh: async (refreshToken: string): Promise<AuthTokens> => {
+    const response = await sessionClient.post<ApiReponse<AuthTokens>>(
+      '/auth/refresh',
+      { refreshToken },
+    )
+    return response.data.data
+  },
+  logout: async (refreshToken: string): Promise<void> => {
+    try {
+      await sessionClient.post('/auth/logout', { refreshToken })
+    } catch {
+      // The session is already cleared locally; nothing else to do.
+    }
   },
   getMe: async (): Promise<Omit<User, 'password'>> => {
     const response = await apiCall<
@@ -79,10 +101,10 @@ const AuthService = {
   changePassword: async (payload: {
     currentPassword: string
     newPassword: string
-  }): Promise<{ user: Omit<User, 'password'> }> => {
+  }): Promise<AuthTokens> => {
     const response = await apiCall<
       { currentPassword: string; newPassword: string },
-      ApiReponse<{ user: Omit<User, 'password'> }>
+      ApiReponse<AuthTokens>
     >({
       url: '/auth/change-password',
       method: 'POST',

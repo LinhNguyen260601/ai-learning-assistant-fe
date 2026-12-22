@@ -4,3 +4,8 @@ export interface User {
   password: string
   profileImage?: string
 }
+
+export interface AuthTokens {
+  token: string
+  refreshToken: string
+}
