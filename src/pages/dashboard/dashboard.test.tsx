@@ -4,6 +4,8 @@ import Dashboard from '@/pages/dashboard'
 import { dashboardService } from '@/services'
 import { makeDashboard, makeDocument } from '@/test/fixtures'
 import { renderWithProviders } from '@/test/render'
+// The page loads this lazily; loading it here keeps that wait out of the tests
+import '@/pages/document/components/UploadDocumentModal'
 
 const getDashboard = vi.spyOn(dashboardService, 'getDashboard')
 
