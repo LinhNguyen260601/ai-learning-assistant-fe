@@ -2,8 +2,8 @@ import isNil from 'lodash/isNil'
 import isEmpty from 'lodash/isEmpty'
 import type { Rule } from 'antd/es/form'
 
-export const MAX_DOCUMENT_TITLE_LENGTH = 100
-export const MAX_DOCUMENT_FILE_SIZE = 10 * 1024 * 1024 // 10MB
+const MAX_DOCUMENT_TITLE_LENGTH = 100
+const MAX_DOCUMENT_FILE_SIZE = 10 * 1024 * 1024 // 10MB
 
 export const DOCUMENT_TITLE_RULES: Array<Rule> = [
   { required: true, message: 'Please enter a document title' },

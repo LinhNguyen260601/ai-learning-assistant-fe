@@ -35,22 +35,24 @@ export const ResumePanel = ({ document }: { document: Document }) => {
         >
           Continue studying
         </LinkButton>
-        <Link
-          to="/documents/$id"
-          params={params}
-          search={{ tab: 'flashcards' }}
-          className={linkClass}
-        >
-          Flashcards
-        </Link>
-        <Link
-          to="/documents/$id"
-          params={params}
-          search={{ tab: 'quiz' }}
-          className={linkClass}
-        >
-          Quizzes
-        </Link>
+        <div className="flex gap-6">
+          <Link
+            to="/documents/$id"
+            params={params}
+            search={{ tab: 'flashcards' }}
+            className={linkClass}
+          >
+            Flashcards
+          </Link>
+          <Link
+            to="/documents/$id"
+            params={params}
+            search={{ tab: 'quiz' }}
+            className={linkClass}
+          >
+            Quizzes
+          </Link>
+        </div>
       </div>
     </Panel>
   )
