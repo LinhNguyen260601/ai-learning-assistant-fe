@@ -14,6 +14,16 @@ export default defineConfig({
     tanstackRouter({
       target: 'react',
       autoCodeSplitting: true,
+      codeSplittingOptions: {
+        // Same as the plugin default, plus pendingComponent: without it the
+        // loading skeletons end up in the main bundle
+        defaultBehavior: [
+          ['component'],
+          ['pendingComponent'],
+          ['errorComponent'],
+          ['notFoundComponent'],
+        ],
+      },
     }),
     viteReact({
       babel: {

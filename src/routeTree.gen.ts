@@ -8,44 +8,25 @@
 // You should NOT make any changes in this file as it will be overwritten.
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
-import { createFileRoute } from '@tanstack/react-router'
-
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as RegisterRouteImport } from './routes/register'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
+import { Route as AuthenticatedFlashcardsRouteImport } from './routes/_authenticated/flashcards'
+import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as AuthenticatedDocumentsRouteRouteImport } from './routes/_authenticated/documents/route'
+import { Route as AuthenticatedQuizzesIdRouteImport } from './routes/_authenticated/quizzes/$id'
+import { Route as AuthenticatedDocumentsIdRouteImport } from './routes/_authenticated/documents/$id'
+import { Route as AuthenticatedQuizzesIdIndexRouteImport } from './routes/_authenticated/quizzes/$id.index'
+import { Route as AuthenticatedQuizzesIdResultsRouteImport } from './routes/_authenticated/quizzes/$id.results'
 
-const RegisterLazyRouteImport = createFileRoute('/register')()
-const AuthenticatedProfileLazyRouteImport = createFileRoute(
-  '/_authenticated/profile',
-)()
-const AuthenticatedFlashcardsLazyRouteImport = createFileRoute(
-  '/_authenticated/flashcards',
-)()
-const AuthenticatedDocumentsLazyRouteImport = createFileRoute(
-  '/_authenticated/documents',
-)()
-const AuthenticatedDashboardLazyRouteImport = createFileRoute(
-  '/_authenticated/dashboard',
-)()
-const AuthenticatedQuizzesIdLazyRouteImport = createFileRoute(
-  '/_authenticated/quizzes/$id',
-)()
-const AuthenticatedDocumentsIdLazyRouteImport = createFileRoute(
-  '/_authenticated/documents/$id',
-)()
-const AuthenticatedQuizzesIdIndexLazyRouteImport = createFileRoute(
-  '/_authenticated/quizzes/$id/',
-)()
-const AuthenticatedQuizzesIdResultsLazyRouteImport = createFileRoute(
-  '/_authenticated/quizzes/$id/results',
-)()
-
-const RegisterLazyRoute = RegisterLazyRouteImport.update({
+const RegisterRoute = RegisterRouteImport.update({
   id: '/register',
   path: '/register',
   getParentRoute: () => rootRouteImport,
-} as any).lazy(() => import('./routes/register.lazy').then((d) => d.Route))
+} as any)
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
@@ -60,114 +41,90 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedProfileLazyRoute =
-  AuthenticatedProfileLazyRouteImport.update({
-    id: '/profile',
-    path: '/profile',
-    getParentRoute: () => AuthenticatedRoute,
-  } as any).lazy(() =>
-    import('./routes/_authenticated/profile.lazy').then((d) => d.Route),
-  )
-const AuthenticatedFlashcardsLazyRoute =
-  AuthenticatedFlashcardsLazyRouteImport.update({
-    id: '/flashcards',
-    path: '/flashcards',
-    getParentRoute: () => AuthenticatedRoute,
-  } as any).lazy(() =>
-    import('./routes/_authenticated/flashcards/lazy').then((d) => d.Route),
-  )
-const AuthenticatedDocumentsLazyRoute =
-  AuthenticatedDocumentsLazyRouteImport.update({
+const AuthenticatedProfileRoute = AuthenticatedProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedFlashcardsRoute = AuthenticatedFlashcardsRouteImport.update({
+  id: '/flashcards',
+  path: '/flashcards',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedDocumentsRouteRoute =
+  AuthenticatedDocumentsRouteRouteImport.update({
     id: '/documents',
     path: '/documents',
     getParentRoute: () => AuthenticatedRoute,
-  } as any).lazy(() =>
-    import('./routes/_authenticated/documents/lazy').then((d) => d.Route),
-  )
-const AuthenticatedDashboardLazyRoute =
-  AuthenticatedDashboardLazyRouteImport.update({
-    id: '/dashboard',
-    path: '/dashboard',
-    getParentRoute: () => AuthenticatedRoute,
-  } as any).lazy(() =>
-    import('./routes/_authenticated/dashboard.lazy').then((d) => d.Route),
-  )
-const AuthenticatedQuizzesIdLazyRoute =
-  AuthenticatedQuizzesIdLazyRouteImport.update({
-    id: '/quizzes/$id',
-    path: '/quizzes/$id',
-    getParentRoute: () => AuthenticatedRoute,
-  } as any).lazy(() =>
-    import('./routes/_authenticated/quizzes/$id.lazy').then((d) => d.Route),
-  )
-const AuthenticatedDocumentsIdLazyRoute =
-  AuthenticatedDocumentsIdLazyRouteImport.update({
+  } as any)
+const AuthenticatedQuizzesIdRoute = AuthenticatedQuizzesIdRouteImport.update({
+  id: '/quizzes/$id',
+  path: '/quizzes/$id',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedDocumentsIdRoute =
+  AuthenticatedDocumentsIdRouteImport.update({
     id: '/$id',
     path: '/$id',
-    getParentRoute: () => AuthenticatedDocumentsLazyRoute,
-  } as any).lazy(() =>
-    import('./routes/_authenticated/documents/$id.lazy').then((d) => d.Route),
-  )
-const AuthenticatedQuizzesIdIndexLazyRoute =
-  AuthenticatedQuizzesIdIndexLazyRouteImport.update({
+    getParentRoute: () => AuthenticatedDocumentsRouteRoute,
+  } as any)
+const AuthenticatedQuizzesIdIndexRoute =
+  AuthenticatedQuizzesIdIndexRouteImport.update({
     id: '/',
     path: '/',
-    getParentRoute: () => AuthenticatedQuizzesIdLazyRoute,
-  } as any).lazy(() =>
-    import('./routes/_authenticated/quizzes/$id.index.lazy').then(
-      (d) => d.Route,
-    ),
-  )
-const AuthenticatedQuizzesIdResultsLazyRoute =
-  AuthenticatedQuizzesIdResultsLazyRouteImport.update({
+    getParentRoute: () => AuthenticatedQuizzesIdRoute,
+  } as any)
+const AuthenticatedQuizzesIdResultsRoute =
+  AuthenticatedQuizzesIdResultsRouteImport.update({
     id: '/results',
     path: '/results',
-    getParentRoute: () => AuthenticatedQuizzesIdLazyRoute,
-  } as any).lazy(() =>
-    import('./routes/_authenticated/quizzes/$id.results.lazy').then(
-      (d) => d.Route,
-    ),
-  )
+    getParentRoute: () => AuthenticatedQuizzesIdRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
-  '/register': typeof RegisterLazyRoute
-  '/dashboard': typeof AuthenticatedDashboardLazyRoute
-  '/documents': typeof AuthenticatedDocumentsLazyRouteWithChildren
-  '/flashcards': typeof AuthenticatedFlashcardsLazyRoute
-  '/profile': typeof AuthenticatedProfileLazyRoute
-  '/documents/$id': typeof AuthenticatedDocumentsIdLazyRoute
-  '/quizzes/$id': typeof AuthenticatedQuizzesIdLazyRouteWithChildren
-  '/quizzes/$id/results': typeof AuthenticatedQuizzesIdResultsLazyRoute
-  '/quizzes/$id/': typeof AuthenticatedQuizzesIdIndexLazyRoute
+  '/register': typeof RegisterRoute
+  '/documents': typeof AuthenticatedDocumentsRouteRouteWithChildren
+  '/dashboard': typeof AuthenticatedDashboardRoute
+  '/flashcards': typeof AuthenticatedFlashcardsRoute
+  '/profile': typeof AuthenticatedProfileRoute
+  '/documents/$id': typeof AuthenticatedDocumentsIdRoute
+  '/quizzes/$id': typeof AuthenticatedQuizzesIdRouteWithChildren
+  '/quizzes/$id/results': typeof AuthenticatedQuizzesIdResultsRoute
+  '/quizzes/$id/': typeof AuthenticatedQuizzesIdIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
-  '/register': typeof RegisterLazyRoute
-  '/dashboard': typeof AuthenticatedDashboardLazyRoute
-  '/documents': typeof AuthenticatedDocumentsLazyRouteWithChildren
-  '/flashcards': typeof AuthenticatedFlashcardsLazyRoute
-  '/profile': typeof AuthenticatedProfileLazyRoute
-  '/documents/$id': typeof AuthenticatedDocumentsIdLazyRoute
-  '/quizzes/$id/results': typeof AuthenticatedQuizzesIdResultsLazyRoute
-  '/quizzes/$id': typeof AuthenticatedQuizzesIdIndexLazyRoute
+  '/register': typeof RegisterRoute
+  '/documents': typeof AuthenticatedDocumentsRouteRouteWithChildren
+  '/dashboard': typeof AuthenticatedDashboardRoute
+  '/flashcards': typeof AuthenticatedFlashcardsRoute
+  '/profile': typeof AuthenticatedProfileRoute
+  '/documents/$id': typeof AuthenticatedDocumentsIdRoute
+  '/quizzes/$id/results': typeof AuthenticatedQuizzesIdResultsRoute
+  '/quizzes/$id': typeof AuthenticatedQuizzesIdIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteWithChildren
   '/login': typeof LoginRoute
-  '/register': typeof RegisterLazyRoute
-  '/_authenticated/dashboard': typeof AuthenticatedDashboardLazyRoute
-  '/_authenticated/documents': typeof AuthenticatedDocumentsLazyRouteWithChildren
-  '/_authenticated/flashcards': typeof AuthenticatedFlashcardsLazyRoute
-  '/_authenticated/profile': typeof AuthenticatedProfileLazyRoute
-  '/_authenticated/documents/$id': typeof AuthenticatedDocumentsIdLazyRoute
-  '/_authenticated/quizzes/$id': typeof AuthenticatedQuizzesIdLazyRouteWithChildren
-  '/_authenticated/quizzes/$id/results': typeof AuthenticatedQuizzesIdResultsLazyRoute
-  '/_authenticated/quizzes/$id/': typeof AuthenticatedQuizzesIdIndexLazyRoute
+  '/register': typeof RegisterRoute
+  '/_authenticated/documents': typeof AuthenticatedDocumentsRouteRouteWithChildren
+  '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
+  '/_authenticated/flashcards': typeof AuthenticatedFlashcardsRoute
+  '/_authenticated/profile': typeof AuthenticatedProfileRoute
+  '/_authenticated/documents/$id': typeof AuthenticatedDocumentsIdRoute
+  '/_authenticated/quizzes/$id': typeof AuthenticatedQuizzesIdRouteWithChildren
+  '/_authenticated/quizzes/$id/results': typeof AuthenticatedQuizzesIdResultsRoute
+  '/_authenticated/quizzes/$id/': typeof AuthenticatedQuizzesIdIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -175,8 +132,8 @@ export interface FileRouteTypes {
     | '/'
     | '/login'
     | '/register'
-    | '/dashboard'
     | '/documents'
+    | '/dashboard'
     | '/flashcards'
     | '/profile'
     | '/documents/$id'
@@ -188,8 +145,8 @@ export interface FileRouteTypes {
     | '/'
     | '/login'
     | '/register'
-    | '/dashboard'
     | '/documents'
+    | '/dashboard'
     | '/flashcards'
     | '/profile'
     | '/documents/$id'
@@ -201,8 +158,8 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/login'
     | '/register'
-    | '/_authenticated/dashboard'
     | '/_authenticated/documents'
+    | '/_authenticated/dashboard'
     | '/_authenticated/flashcards'
     | '/_authenticated/profile'
     | '/_authenticated/documents/$id'
@@ -215,7 +172,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
   LoginRoute: typeof LoginRoute
-  RegisterLazyRoute: typeof RegisterLazyRoute
+  RegisterRoute: typeof RegisterRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -224,7 +181,7 @@ declare module '@tanstack/react-router' {
       id: '/register'
       path: '/register'
       fullPath: '/register'
-      preLoaderRoute: typeof RegisterLazyRouteImport
+      preLoaderRoute: typeof RegisterRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -252,106 +209,106 @@ declare module '@tanstack/react-router' {
       id: '/_authenticated/profile'
       path: '/profile'
       fullPath: '/profile'
-      preLoaderRoute: typeof AuthenticatedProfileLazyRouteImport
+      preLoaderRoute: typeof AuthenticatedProfileRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/flashcards': {
       id: '/_authenticated/flashcards'
       path: '/flashcards'
       fullPath: '/flashcards'
-      preLoaderRoute: typeof AuthenticatedFlashcardsLazyRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/documents': {
-      id: '/_authenticated/documents'
-      path: '/documents'
-      fullPath: '/documents'
-      preLoaderRoute: typeof AuthenticatedDocumentsLazyRouteImport
+      preLoaderRoute: typeof AuthenticatedFlashcardsRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/dashboard': {
       id: '/_authenticated/dashboard'
       path: '/dashboard'
       fullPath: '/dashboard'
-      preLoaderRoute: typeof AuthenticatedDashboardLazyRouteImport
+      preLoaderRoute: typeof AuthenticatedDashboardRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/documents': {
+      id: '/_authenticated/documents'
+      path: '/documents'
+      fullPath: '/documents'
+      preLoaderRoute: typeof AuthenticatedDocumentsRouteRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/quizzes/$id': {
       id: '/_authenticated/quizzes/$id'
       path: '/quizzes/$id'
       fullPath: '/quizzes/$id'
-      preLoaderRoute: typeof AuthenticatedQuizzesIdLazyRouteImport
+      preLoaderRoute: typeof AuthenticatedQuizzesIdRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/documents/$id': {
       id: '/_authenticated/documents/$id'
       path: '/$id'
       fullPath: '/documents/$id'
-      preLoaderRoute: typeof AuthenticatedDocumentsIdLazyRouteImport
-      parentRoute: typeof AuthenticatedDocumentsLazyRoute
+      preLoaderRoute: typeof AuthenticatedDocumentsIdRouteImport
+      parentRoute: typeof AuthenticatedDocumentsRouteRoute
     }
     '/_authenticated/quizzes/$id/': {
       id: '/_authenticated/quizzes/$id/'
       path: '/'
       fullPath: '/quizzes/$id/'
-      preLoaderRoute: typeof AuthenticatedQuizzesIdIndexLazyRouteImport
-      parentRoute: typeof AuthenticatedQuizzesIdLazyRoute
+      preLoaderRoute: typeof AuthenticatedQuizzesIdIndexRouteImport
+      parentRoute: typeof AuthenticatedQuizzesIdRoute
     }
     '/_authenticated/quizzes/$id/results': {
       id: '/_authenticated/quizzes/$id/results'
       path: '/results'
       fullPath: '/quizzes/$id/results'
-      preLoaderRoute: typeof AuthenticatedQuizzesIdResultsLazyRouteImport
-      parentRoute: typeof AuthenticatedQuizzesIdLazyRoute
+      preLoaderRoute: typeof AuthenticatedQuizzesIdResultsRouteImport
+      parentRoute: typeof AuthenticatedQuizzesIdRoute
     }
   }
 }
 
-interface AuthenticatedDocumentsLazyRouteChildren {
-  AuthenticatedDocumentsIdLazyRoute: typeof AuthenticatedDocumentsIdLazyRoute
+interface AuthenticatedDocumentsRouteRouteChildren {
+  AuthenticatedDocumentsIdRoute: typeof AuthenticatedDocumentsIdRoute
 }
 
-const AuthenticatedDocumentsLazyRouteChildren: AuthenticatedDocumentsLazyRouteChildren =
+const AuthenticatedDocumentsRouteRouteChildren: AuthenticatedDocumentsRouteRouteChildren =
   {
-    AuthenticatedDocumentsIdLazyRoute: AuthenticatedDocumentsIdLazyRoute,
+    AuthenticatedDocumentsIdRoute: AuthenticatedDocumentsIdRoute,
   }
 
-const AuthenticatedDocumentsLazyRouteWithChildren =
-  AuthenticatedDocumentsLazyRoute._addFileChildren(
-    AuthenticatedDocumentsLazyRouteChildren,
+const AuthenticatedDocumentsRouteRouteWithChildren =
+  AuthenticatedDocumentsRouteRoute._addFileChildren(
+    AuthenticatedDocumentsRouteRouteChildren,
   )
 
-interface AuthenticatedQuizzesIdLazyRouteChildren {
-  AuthenticatedQuizzesIdResultsLazyRoute: typeof AuthenticatedQuizzesIdResultsLazyRoute
-  AuthenticatedQuizzesIdIndexLazyRoute: typeof AuthenticatedQuizzesIdIndexLazyRoute
+interface AuthenticatedQuizzesIdRouteChildren {
+  AuthenticatedQuizzesIdResultsRoute: typeof AuthenticatedQuizzesIdResultsRoute
+  AuthenticatedQuizzesIdIndexRoute: typeof AuthenticatedQuizzesIdIndexRoute
 }
 
-const AuthenticatedQuizzesIdLazyRouteChildren: AuthenticatedQuizzesIdLazyRouteChildren =
+const AuthenticatedQuizzesIdRouteChildren: AuthenticatedQuizzesIdRouteChildren =
   {
-    AuthenticatedQuizzesIdResultsLazyRoute:
-      AuthenticatedQuizzesIdResultsLazyRoute,
-    AuthenticatedQuizzesIdIndexLazyRoute: AuthenticatedQuizzesIdIndexLazyRoute,
+    AuthenticatedQuizzesIdResultsRoute: AuthenticatedQuizzesIdResultsRoute,
+    AuthenticatedQuizzesIdIndexRoute: AuthenticatedQuizzesIdIndexRoute,
   }
 
-const AuthenticatedQuizzesIdLazyRouteWithChildren =
-  AuthenticatedQuizzesIdLazyRoute._addFileChildren(
-    AuthenticatedQuizzesIdLazyRouteChildren,
+const AuthenticatedQuizzesIdRouteWithChildren =
+  AuthenticatedQuizzesIdRoute._addFileChildren(
+    AuthenticatedQuizzesIdRouteChildren,
   )
 
 interface AuthenticatedRouteChildren {
-  AuthenticatedDashboardLazyRoute: typeof AuthenticatedDashboardLazyRoute
-  AuthenticatedDocumentsLazyRoute: typeof AuthenticatedDocumentsLazyRouteWithChildren
-  AuthenticatedFlashcardsLazyRoute: typeof AuthenticatedFlashcardsLazyRoute
-  AuthenticatedProfileLazyRoute: typeof AuthenticatedProfileLazyRoute
-  AuthenticatedQuizzesIdLazyRoute: typeof AuthenticatedQuizzesIdLazyRouteWithChildren
+  AuthenticatedDocumentsRouteRoute: typeof AuthenticatedDocumentsRouteRouteWithChildren
+  AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
+  AuthenticatedFlashcardsRoute: typeof AuthenticatedFlashcardsRoute
+  AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
+  AuthenticatedQuizzesIdRoute: typeof AuthenticatedQuizzesIdRouteWithChildren
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
-  AuthenticatedDashboardLazyRoute: AuthenticatedDashboardLazyRoute,
-  AuthenticatedDocumentsLazyRoute: AuthenticatedDocumentsLazyRouteWithChildren,
-  AuthenticatedFlashcardsLazyRoute: AuthenticatedFlashcardsLazyRoute,
-  AuthenticatedProfileLazyRoute: AuthenticatedProfileLazyRoute,
-  AuthenticatedQuizzesIdLazyRoute: AuthenticatedQuizzesIdLazyRouteWithChildren,
+  AuthenticatedDocumentsRouteRoute:
+    AuthenticatedDocumentsRouteRouteWithChildren,
+  AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
+  AuthenticatedFlashcardsRoute: AuthenticatedFlashcardsRoute,
+  AuthenticatedProfileRoute: AuthenticatedProfileRoute,
+  AuthenticatedQuizzesIdRoute: AuthenticatedQuizzesIdRouteWithChildren,
 }
 
 const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(
@@ -362,7 +319,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRoute: AuthenticatedRouteWithChildren,
   LoginRoute: LoginRoute,
-  RegisterLazyRoute: RegisterLazyRoute,
+  RegisterRoute: RegisterRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -1,8 +1,8 @@
-import { createLazyFileRoute } from '@tanstack/react-router'
+import { createFileRoute } from '@tanstack/react-router'
 import Dashboard from '@/pages/dashboard'
 import { DashboardSkeleton } from '@/pages/dashboard/components'
 
-export const Route = createLazyFileRoute('/_authenticated/dashboard')({
+export const Route = createFileRoute('/_authenticated/dashboard')({
   component: Dashboard,
   pendingComponent: DashboardSkeleton,
 })
