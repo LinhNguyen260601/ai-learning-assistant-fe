@@ -1,5 +1,5 @@
-import { Avatar, Button, Card, Form, Input, Typography, Upload } from 'antd'
-import { Mail, Upload as UploadIcon, User } from 'lucide-react'
+import { Avatar, Button, Form, Input, Upload } from 'antd'
+import { Upload as UploadIcon } from 'lucide-react'
 import { EMAIL_FORM_RULES } from '@/pages/auth/login/core'
 import { USERNAME_FORM_RULES } from '@/pages/auth/register/core'
 import { UserInfoFormSkeleton } from '@/pages/profile/components/ProfileSkeleton'
@@ -22,13 +22,8 @@ const UserInfoForm = () => {
   if (isLoading) return <UserInfoFormSkeleton />
 
   return (
-    <Card>
-      <Typography.Title
-        level={2}
-        className="mb-4! text-lg! font-semibold! text-gray-900!"
-      >
-        User Information
-      </Typography.Title>
+    <section className="mt-6">
+      <h2 className="mb-5 text-section">Your details</h2>
 
       <Form
         form={form}
@@ -37,7 +32,7 @@ const UserInfoForm = () => {
         initialValues={user}
       >
         <Form.Item
-          label="Profile Picture"
+          label="Photo"
           name="profileImageFile"
           valuePropName="fileList"
           getValueFromEvent={normalizeFile}
@@ -50,10 +45,15 @@ const UserInfoForm = () => {
             onChange={handleAvatarChange}
           >
             <div className="flex items-center gap-4">
-              <Avatar size={64} src={avatarPreview || user?.profileImage}>
+              <Avatar
+                size={64}
+                src={avatarPreview || user?.profileImage}
+                alt=""
+                className="shrink-0 bg-primary-soft text-primary"
+              >
                 {user?.username[0]?.toUpperCase()}
               </Avatar>
-              <Button icon={<UploadIcon size={14} />}>Upload new photo</Button>
+              <Button icon={<UploadIcon size={16} />}>Upload new photo</Button>
             </div>
           </Upload>
         </Form.Item>
@@ -64,30 +64,22 @@ const UserInfoForm = () => {
           required
           rules={USERNAME_FORM_RULES}
         >
-          <Input
-            prefix={<User size={14} className="text-[#5d585873]" />}
-            placeholder="Enter your username"
-          />
+          <Input autoComplete="username" />
         </Form.Item>
         <Form.Item label="Email" name="email" required rules={EMAIL_FORM_RULES}>
-          <Input
-            prefix={<Mail size={14} className="text-[#00000073]" />}
-            placeholder="Enter your email"
-          />
+          <Input autoComplete="email" />
         </Form.Item>
 
-        <div className="mt-6 flex justify-end">
-          <Button
-            type="primary"
-            htmlType="submit"
-            disabled={hasFormErrors(form) || isUpdatingMe}
-            loading={isUpdatingMe}
-          >
-            {isUpdatingMe ? 'Saving...' : 'Save Changes'}
-          </Button>
-        </div>
+        <Button
+          type="primary"
+          htmlType="submit"
+          disabled={hasFormErrors(form) || isUpdatingMe}
+          loading={isUpdatingMe}
+        >
+          Save changes
+        </Button>
       </Form>
-    </Card>
+    </section>
   )
 }
 

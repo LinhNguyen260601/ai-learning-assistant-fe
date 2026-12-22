@@ -1,18 +1,19 @@
-import { Link } from '@tanstack/react-router'
-import { Button, Result } from 'antd'
+import { LinkButton, StateMessage } from '@/components'
 
 const NotFound = () => (
-  <Result
-    status="404"
-    title="404"
-    subTitle="Sorry, the page you visited does not exist."
-    className="mt-[10%]"
-    extra={
-      <Link to="/dashboard">
-        <Button type="primary">Back to the Dashboard</Button>
-      </Link>
-    }
-  />
+  <main className="flex min-h-[80dvh] flex-col justify-center">
+    <StateMessage
+      robot
+      headingLevel={1}
+      title="Page not found"
+      description="The link may be old or mistyped. Your documents are still where you left them."
+      action={
+        <LinkButton color="primary" variant="solid" to="/dashboard">
+          Back to dashboard
+        </LinkButton>
+      }
+    />
+  </main>
 )
 
 export default NotFound
