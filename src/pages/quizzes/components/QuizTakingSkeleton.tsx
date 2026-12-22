@@ -27,7 +27,7 @@ const QuizTakingSkeleton = () => {
           />
         </div>
 
-        <Progress percent={0} showInfo={false} />
+        <Progress percent={0} showInfo={false} aria-label="Quiz progress" />
       </header>
 
       {/* Question Card Skeleton */}

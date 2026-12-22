@@ -112,14 +112,14 @@ const QuizResults = () => {
           </Tag>
           <Tag
             color="green"
-            className="px-4! py-2! rounded-full! border-none! flex! items-center! gap-2!"
+            className="px-4! py-2! rounded-full! text-green-800! border-none! flex! items-center! gap-2!"
             icon={<Check size={16} />}
           >
             {scoreData.correct} Correct
           </Tag>
           <Tag
             color="red"
-            className="px-4! py-2! rounded-full! bg-red-50! text-red-600! border-none! flex! items-center! gap-2!"
+            className="px-4! py-2! rounded-full! bg-red-50! text-red-700! border-none! flex! items-center! gap-2!"
             icon={<X size={16} />}
           >
             {scoreData.incorrect} Incorrect
@@ -131,7 +131,7 @@ const QuizResults = () => {
       <div className="mb-6">
         <div className="flex items-center gap-2 mb-4">
           <BookOpen size={20} className="text-gray-600" />
-          <Title level={3} className="mb-0! text-xl! font-bold! text-gray-900!">
+          <Title level={2} className="mb-0! text-xl! font-bold! text-gray-900!">
             Detailed Review
           </Title>
         </div>

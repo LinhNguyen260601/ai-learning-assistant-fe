@@ -8,7 +8,7 @@ export const useMainLayoutController = () => {
   const isMobile = useIsMobile(1024)
 
   const { user, logout } = useAuthStore()
-  const { value: collapsed, open, toggle } = useToggle(false)
+  const { value: collapsed, open, toggle } = useToggle(isMobile)
 
   useEffect(() => {
     if (isMobile) open()

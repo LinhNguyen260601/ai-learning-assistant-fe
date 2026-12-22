@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { Button, Form, Input } from 'antd'
 import { UserRound } from 'lucide-react'
+import Logo from '@/components/Logo'
 import { hasFormErrors } from '@/utils'
 import {
   PASSWORD_FORM_RULES,
@@ -16,12 +17,8 @@ const Login = () => {
       <section className="min-h-screen flex flex-col items-center justify-center py-6 px-4">
         <article className="max-w-[480px] w-full p-6 sm:p-8 rounded-2xl bg-white border border-gray-200 shadow-sm">
           <header>
-            <figure className="size-30 mx-auto mb-4">
-              <img
-                src="/logo.webp"
-                alt="logo"
-                className="size-full object-cover"
-              />
+            <figure className="mb-4">
+              <Logo className="mx-auto h-36 w-auto sm:h-44" />
             </figure>
             <h1 className="text-slate-900 text-center text-3xl font-semibold">
               Welcome back
