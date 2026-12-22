@@ -1,22 +1,27 @@
 import { Link } from '@tanstack/react-router'
 import { Button, Form, Input } from 'antd'
 import AuthLayout from '@/pages/auth/components/AuthLayout'
+import { REGISTER_COPY } from '@/pages/auth/copy'
 import { EMAIL_FORM_RULES, PASSWORD_FORM_RULES } from '@/pages/auth/login/core'
 import {
   USERNAME_FORM_RULES,
   useRegisterController,
 } from '@/pages/auth/register/core'
-import { hasFormErrors } from '@/utils'
+import { preloadAuthService } from '@/pages/auth/core/auth-service'
+import { hasFormErrors } from '@/utils/form'
 
 const Register = () => {
   const { form, onFinish, isPending } = useRegisterController()
 
   return (
-    <AuthLayout
-      title="Create your account"
-      description="Turn your PDFs into summaries, flashcards and quizzes."
-    >
-      <Form form={form} onFinish={onFinish} layout="vertical" size="large">
+    <AuthLayout {...REGISTER_COPY}>
+      <Form
+        form={form}
+        onFinish={onFinish}
+        onFocus={preloadAuthService}
+        layout="vertical"
+        size="large"
+      >
         <Form.Item
           name="username"
           required

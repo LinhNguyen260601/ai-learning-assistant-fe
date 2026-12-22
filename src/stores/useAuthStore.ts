@@ -1,7 +1,10 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import type { AuthTokens, User } from '@/types'
-import { authService } from '@/services'
+
+/** Loaded on first use: it brings in the API client, which the sign-in page does not need to show itself */
+export const loadAuthService = () =>
+  import('@/services/auth').then((module) => module.default)
 
 interface AuthStore {
   user: Omit<User, 'password'> | null
@@ -33,20 +36,24 @@ const useAuthStore = create<AuthStore>()(
         register: async (
           payload: Pick<User, 'username' | 'email' | 'password'>,
         ) => {
+          const authService = await loadAuthService()
           const { user, token, refreshToken } =
             await authService.register(payload)
           set({ user, token, refreshToken })
         },
         login: async (payload: Pick<User, 'email' | 'password'>) => {
-          const { user, token, refreshToken } =
-            await authService.login(payload)
+          const authService = await loadAuthService()
+          const { user, token, refreshToken } = await authService.login(payload)
           set({ user, token, refreshToken })
         },
         logout: () => {
           const { refreshToken } = get()
           // Revoke the session on the server; logging out locally must not
           // wait for (or fail because of) the network.
-          if (refreshToken) void authService.logout(refreshToken)
+          if (refreshToken)
+            loadAuthService()
+              .then((authService) => authService.logout(refreshToken))
+              .catch(() => {})
           set({ user: null, token: null, refreshToken: null })
         },
         clearSession: () =>

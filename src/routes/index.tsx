@@ -1,5 +1,5 @@
 import { createFileRoute, redirect } from '@tanstack/react-router'
-import { getAuthToken } from '@/utils'
+import { getAuthToken } from '@/utils/auth'
 
 export const Route = createFileRoute('/')({
   beforeLoad: () => {

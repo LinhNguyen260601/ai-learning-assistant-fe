@@ -1,5 +1,5 @@
 import type { FormProps } from 'antd'
-import { RequiredMark } from '@/components'
+import RequiredMark from '@/components/RequiredMark'
 
 const formConfig: FormProps = {
   requiredMark: RequiredMark,
