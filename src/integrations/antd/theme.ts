@@ -34,6 +34,13 @@ export const theme: ThemeConfig = {
       dangerShadow: 'none',
       fontWeight: 600,
     },
+    Tabs: {
+      horizontalMargin: '0',
+      horizontalItemPadding: '8px 14px',
+      horizontalItemGutter: 4,
+      itemColor: tokens.muted,
+      itemHoverColor: tokens.ink,
+    },
     Form: { labelColor: tokens.ink },
   },
 }

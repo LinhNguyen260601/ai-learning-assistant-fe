@@ -13,7 +13,6 @@ import {
   flashcardContainerStyle,
   flashcardFrontStyle,
   flashcardStyle,
-  getDifficultyColor,
 } from '@/pages/document/core'
 import { cn } from '@/utils'
 
@@ -94,10 +93,7 @@ const FlashCardReviews = ({
             >
               {/* Difficulty Tag */}
               <div className="absolute top-4 left-4 z-10">
-                <Tag
-                  color={getDifficultyColor(currentCard.difficulty)}
-                  className="text-sm font-semibold"
-                >
+                <Tag className="text-sm font-semibold">
                   {currentCard.difficulty.toUpperCase()}
                 </Tag>
               </div>
@@ -143,10 +139,7 @@ const FlashCardReviews = ({
             >
               {/* Difficulty Tag */}
               <div className="absolute top-4 left-4 z-10">
-                <Tag
-                  color={getDifficultyColor(currentCard.difficulty)}
-                  className="text-sm font-semibold"
-                >
+                <Tag className="text-sm font-semibold">
                   {currentCard.difficulty.toUpperCase()}
                 </Tag>
               </div>

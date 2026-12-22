@@ -1,153 +1,148 @@
 import { useQuery } from '@tanstack/react-query'
-import { Link, useNavigate, useParams, useSearch } from '@tanstack/react-router'
-import { Button, Layout, Spin, Tabs, Typography } from 'antd'
+import { useNavigate, useParams, useSearch } from '@tanstack/react-router'
+import { Tabs } from 'antd'
 import { ArrowLeft } from 'lucide-react'
-import { Suspense, lazy, useMemo } from 'react'
-import type { TabsProps } from 'antd'
+import { Suspense, lazy } from 'react'
+import type { ReactNode } from 'react'
+import type { DocumentTab } from '@/pages/document/core'
 import type { Document } from '@/types'
-import { documentsService } from '@/services'
+import { LinkButton, StateMessage } from '@/components'
+import { QUERY_KEY } from '@/constants'
+import { useIsMobile } from '@/hooks'
 import {
   AIActionSkeleton,
   FlashCardLoading,
   PDFDocument,
 } from '@/pages/document/components'
-import { QUERY_KEY } from '@/constants'
-import { cn } from '@/utils'
+import DocumentDetailsSkeleton from '@/pages/document/components/DocumentDetailsSkeleton'
 import QuizLoading from '@/pages/document/components/QuizLoading'
+import { getActiveTab } from '@/pages/document/core'
+import { documentsService } from '@/services'
 
 const Chat = lazy(() => import('@/pages/document/components/Chat'))
 const AIAction = lazy(() => import('@/pages/document/components/AIAction'))
 const FlashCard = lazy(() => import('@/pages/document/components/FlashCard'))
 const Quizzes = lazy(() => import('@/pages/document/components/Quizzes'))
 
+const getTabs = (
+  document: Document,
+): Array<{ key: DocumentTab; label: string; children: ReactNode }> => [
+  {
+    key: 'content',
+    label: 'Read',
+    children: (
+      <PDFDocument title={document.title} filePath={document.filePath} />
+    ),
+  },
+  {
+    key: 'chat',
+    label: 'Chat',
+    children: (
+      <Suspense fallback={null}>
+        <Chat />
+      </Suspense>
+    ),
+  },
+  {
+    key: 'ai-actions',
+    label: 'Summarize and explain',
+    children: (
+      <Suspense fallback={<AIActionSkeleton />}>
+        <AIAction />
+      </Suspense>
+    ),
+  },
+  {
+    key: 'flashcards',
+    label: 'Flashcards',
+    children: (
+      <Suspense fallback={<FlashCardLoading />}>
+        <FlashCard />
+      </Suspense>
+    ),
+  },
+  {
+    key: 'quiz',
+    label: 'Quizzes',
+    children: (
+      <Suspense fallback={<QuizLoading />}>
+        <Quizzes />
+      </Suspense>
+    ),
+  },
+]
+
 const DocumentDetails = () => {
   const navigate = useNavigate()
+  const isMobile = useIsMobile(1024)
   const { id } = useParams({ from: '/_authenticated/documents/$id' })
-  const search = useSearch({ from: '/_authenticated/documents/$id' })
-  const tab = (search as { tab?: string }).tab || 'content'
-
-  const {
-    data: document,
-    isLoading,
-    isError,
-  } = useQuery<Document>({
-    queryKey: [QUERY_KEY.DOCUMENT, id],
-    queryFn: () => documentsService.getDocument(id),
-    enabled: !!id,
+  const search: { tab?: string } = useSearch({
+    from: '/_authenticated/documents/$id',
   })
 
-  if (isLoading) {
+  const { data: document, isPending } = useQuery<Document>({
+    queryKey: [QUERY_KEY.DOCUMENT, id],
+    queryFn: () => documentsService.getDocument(id),
+  })
+
+  if (isPending) return <DocumentDetailsSkeleton />
+
+  if (!document) {
     return (
-      <div className="flex items-center justify-center h-[calc(100vh-64px)]">
-        <Spin size="large" />
-      </div>
+      <main className="p-4 sm:p-8">
+        <StateMessage
+          robot
+          title="This document did not load"
+          description="It may have been deleted, or the connection dropped."
+          action={
+            <LinkButton color="primary" variant="solid" to="/documents">
+              Back to documents
+            </LinkButton>
+          }
+        />
+      </main>
     )
   }
 
-  if (isError || !document) {
-    return (
-      <div className="flex flex-col items-center justify-center h-[calc(100vh-64px)]">
-        <Typography.Title level={3}>Document not found</Typography.Title>
-        <Link to="/documents">
-          <Button type="primary">Back to Documents</Button>
-        </Link>
-      </div>
-    )
+  const handleTabChange = (tab: string) => {
+    navigate({ to: '/documents/$id', params: { id }, search: { tab } })
   }
 
-  const tabItems: TabsProps['items'] = useMemo(
-    () => [
-      {
-        key: 'content',
-        label: 'Content',
-        children: (
-          <PDFDocument title={document.title} filePath={document.filePath} />
-        ),
-      },
-      {
-        key: 'chat',
-        label: 'Chat',
-        children: (
-          <Suspense
-            fallback={
-              <div className="flex items-center justify-center h-[calc(100vh-237px)]">
-                <Spin size="large" />
-              </div>
-            }
-          >
-            <Chat />
-          </Suspense>
-        ),
-      },
-      {
-        key: 'ai-actions',
-        label: 'AI Actions',
-        children: (
-          <Suspense fallback={<AIActionSkeleton />}>
-            <AIAction />
-          </Suspense>
-        ),
-      },
-      {
-        key: 'flashcards',
-        label: 'Flashcards',
-        children: (
-          <Suspense fallback={<FlashCardLoading />}>
-            <FlashCard />
-          </Suspense>
-        ),
-      },
-      {
-        key: 'quiz',
-        label: 'Quizzes',
-        children: (
-          <Suspense fallback={<QuizLoading />}>
-            <Quizzes />
-          </Suspense>
-        ),
-      },
-    ],
-    [document],
+  const title = (
+    <div className="flex min-w-0 items-center gap-2">
+      <LinkButton
+        variant="text"
+        color="default"
+        to="/documents"
+        aria-label="Back to documents"
+        icon={<ArrowLeft size={20} />}
+        className="-ml-2 shrink-0"
+      />
+      <h1 className="truncate text-item" title={document.title}>
+        {document.title}
+      </h1>
+    </div>
   )
 
-  const handleTabChange = (key: string) => {
-    navigate({ to: `/documents/${id}?tab=${key}` })
-  }
-
   return (
-    <main className="h-[calc(100vh-64px)] flex flex-col">
-      {/* Header Section */}
-      <Layout>
-        <header
-          className={cn('px-6 py-4 shrink-0 h-full', {
-            'border-b border-gray-200': tab === 'content',
-          })}
-        >
-          <div className="mb-4">
-            <Link to="/documents">
-              <Button
-                type="text"
-                icon={<ArrowLeft size={16} />}
-                className="p-0! h-auto! mb-2!"
-              >
-                Back to Documents
-              </Button>
-            </Link>
-            <Typography.Title level={1} className="mb-0! text-2xl!">
-              {document.title}
-            </Typography.Title>
-          </div>
-
-          {/* Tabs */}
-          <Tabs
-            activeKey={tab}
-            onChange={handleTabChange}
-            items={tabItems}
-            className="border-none! flex-1 flex flex-col [&_.ant-tabs-nav]:shrink-0 [&_.ant-tabs-tab]:min-w-[110px] [&_.ant-tabs-tab-btn]:min-w-[110px] [&_.ant-tabs-tab-btn]:text-center [&_.ant-tabs-tab-btn]:px-3 [&_.ant-tabs-content-holder]:flex-1 [&_.ant-tabs-content-holder]:min-h-0 [&_.ant-tabs-content]:h-full [&_.ant-tabs-tabpane]:h-full"
-            animated
-          />
-        </header>
-      </Layout>
+    <main className="flex h-full flex-col">
+      {/* antd sizes the tab strip as if the title shared its row, so only put it
+          there when it does */}
+      {isMobile && <div className="bg-white px-4 pt-3 sm:px-6">{title}</div>}
+      <Tabs
+        activeKey={getActiveTab(search.tab)}
+        onChange={handleTabChange}
+        items={getTabs(document)}
+        tabBarExtraContent={isMobile ? undefined : { left: title }}
+        className="min-h-0 flex-1 [&>div>div]:h-full"
+        classNames={{
+          header:
+            'border-b border-line bg-white px-4 py-2 before:hidden sm:px-6 lg:gap-6 lg:py-3 lg:*:first:min-w-0 lg:*:first:flex-1 lg:*:nth-2:flex-none',
+          item: 'rounded-control has-aria-selected:bg-primary-soft',
+          indicator: 'hidden',
+          content: 'h-full overflow-y-auto',
+        }}
+      />
     </main>
   )
 }

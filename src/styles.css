@@ -85,6 +85,56 @@
   }
 }
 
+@layer components {
+  .markdown {
+    overflow-wrap: anywhere;
+
+    > * + * {
+      @apply mt-3;
+    }
+
+    :is(h1, h2, h3, h4) {
+      @apply mt-5 text-item;
+    }
+
+    :is(ul, ol) {
+      @apply pl-5;
+    }
+
+    ul {
+      @apply list-disc;
+    }
+
+    ol {
+      @apply list-decimal;
+    }
+
+    li + li {
+      @apply mt-1;
+    }
+
+    strong {
+      @apply font-semibold;
+    }
+
+    a {
+      @apply text-primary underline;
+    }
+
+    code {
+      @apply rounded bg-page px-1 py-0.5 text-small;
+    }
+
+    pre {
+      @apply overflow-x-auto rounded-control border border-line bg-page p-3;
+    }
+
+    pre code {
+      @apply bg-transparent p-0;
+    }
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,
