@@ -67,4 +67,16 @@ describe('style layers', () => {
     await screen.findByText('Saved')
     expect(hasLayeredStyle('.ant-message')).toBe(true)
   })
+
+  it('keeps the icon colours of static messages', async () => {
+    message.success('Saved')
+    await screen.findAllByText('Saved')
+    // Outside the layer, `.anticon { color: inherit }` beats every icon colour
+    const unlayeredIconStyles = [...document.querySelectorAll('style')].filter(
+      ({ textContent }) =>
+        textContent.includes('.anticon{') &&
+        !textContent.includes('@layer antd'),
+    )
+    expect(unlayeredIconStyles).toEqual([])
+  })
 })
