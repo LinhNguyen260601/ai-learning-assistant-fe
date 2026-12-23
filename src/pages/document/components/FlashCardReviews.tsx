@@ -1,23 +1,68 @@
-import { Button, Card, Tag, Typography } from 'antd'
-import {
-  ArrowLeft,
-  ChevronLeft,
-  ChevronRight,
-  RotateCcw,
-  Star,
-} from 'lucide-react'
-import ReactMarkdown from 'react-markdown'
+import { Button } from 'antd'
+import { ArrowLeft, ChevronLeft, ChevronRight, Star } from 'lucide-react'
+import { useEffect, useRef } from 'react'
+import type { ReactNode } from 'react'
 import type { FlashcardCard, FlashcardSet } from '@/types'
-import {
-  flashcardBackStyleStyle,
-  flashcardContainerStyle,
-  flashcardFrontStyle,
-  flashcardStyle,
-  getDifficultyColor,
-} from '@/pages/document/core'
+import Markdown from '@/components/Markdown'
 import { cn } from '@/utils'
 
-const { Text } = Typography
+const DIFFICULTY_LABEL = { easy: 'Easy', medium: 'Medium', hard: 'Hard' }
+
+interface CardSideProps {
+  side: 'front' | 'back'
+  isVisible: boolean
+  card: FlashcardCard
+  flipLabel: string
+  onToggleStar: (event: React.MouseEvent) => void
+  children: ReactNode
+}
+
+const CardSide = ({
+  side,
+  isVisible,
+  card,
+  flipLabel,
+  onToggleStar,
+  children,
+}: CardSideProps) => (
+  <div
+    data-testid={`flashcard-${side}`}
+    // The hidden side is still in the page, so keep Tab and screen readers out
+    inert={!isVisible}
+    className={cn(
+      'absolute inset-0 flex flex-col rounded-panel border p-4 backface-hidden sm:p-6',
+      side === 'front'
+        ? 'border-line bg-white'
+        : 'rotate-y-180 border-primary-soft bg-primary-soft',
+    )}
+  >
+    <div className="flex shrink-0 items-center justify-between">
+      <span className="text-small text-muted">
+        {DIFFICULTY_LABEL[card.difficulty]}
+      </span>
+      <Button
+        type="text"
+        onClick={onToggleStar}
+        aria-label={card.isStarred ? 'Unstar card' : 'Star card'}
+        icon={
+          <Star
+            size={22}
+            className={cn('text-primary', card.isStarred && 'fill-primary')}
+          />
+        }
+      />
+    </div>
+    <div className="flex min-h-0 flex-1 overflow-y-auto py-2">
+      <div className="m-auto max-w-xl text-center wrap-anywhere">
+        {children}
+      </div>
+    </div>
+    {/* The click passes up to the card, which flips */}
+    <Button type="link" className="shrink-0 self-center">
+      {flipLabel}
+    </Button>
+  </div>
+)
 
 interface FlashCardReviewsProps {
   isFlipped: boolean
@@ -43,181 +88,100 @@ const FlashCardReviews = ({
   onBackToSets,
   onToggleStar,
 }: FlashCardReviewsProps) => {
+  const cardRef = useRef<HTMLDivElement>(null)
+
+  // The button just used may be hidden or disabled now. Focus on the card keeps
+  // the keyboard working
+  useEffect(() => {
+    cardRef.current?.focus({ preventScroll: true })
+  }, [currentIndex, isFlipped])
+
   const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
-    if (event.key === 'Enter' || event.key === ' ') {
+    const isOnButton = (event.target as HTMLElement).closest('button')
+
+    if (event.key === ' ' && !isOnButton) {
       event.preventDefault()
       onFlip()
     }
+    if (event.key === 'ArrowRight') onNext()
+    if (event.key === 'ArrowLeft') onPrevious()
   }
 
+  const sideProps = { card: currentCard, onToggleStar }
+
   return (
-    <Card>
-      {/* Back Navigation */}
+    <section className="mx-auto flex max-w-3xl flex-col p-4 sm:p-8">
+      <h2 className="sr-only">Study flashcards</h2>
       <Button
         type="text"
-        icon={<ArrowLeft size={16} />}
-        className="mb-6 p-0! h-auto!"
+        icon={<ArrowLeft size={18} />}
+        className="-ml-3 self-start"
         onClick={onBackToSets}
       >
-        Back to Sets
+        All sets
       </Button>
 
-      {/* Flashcard Container */}
-      <div className="flex flex-col items-center gap-6 mb-8">
-        {/* Flashcard with 3D Flip Animation */}
+      <div
+        ref={cardRef}
+        role="group"
+        tabIndex={0}
+        aria-label={`Flashcard ${currentIndex + 1} of ${totalCards}`}
+        onKeyDown={handleKeyDown}
+        className="mt-3 rounded-panel perspective-[1200px]"
+      >
         <div
-          className="w-full max-w-2xl h-[400px]"
-          style={flashcardContainerStyle}
+          onClick={onFlip}
+          className={cn(
+            'relative h-[min(26rem,55dvh)] cursor-pointer transition-transform duration-500 transform-3d',
+            isFlipped && 'rotate-y-180',
+          )}
         >
-          <div
-            className={cn(
-              'relative w-full h-full transition-transform duration-500',
-              'transform-style-preserve-3d',
-              isFlipped && 'rotate-y-180',
-            )}
-            style={flashcardStyle(isFlipped)}
-            onClick={onFlip}
-            role="button"
-            tabIndex={0}
-            onKeyDown={handleKeyDown}
-            aria-label={
-              isFlipped ? 'Click to see question' : 'Click to reveal answer'
-            }
+          <CardSide
+            {...sideProps}
+            side="front"
+            isVisible={!isFlipped}
+            flipLabel="Show answer"
           >
-            {/* Front Side (Question) */}
-            <div
-              className={cn(
-                'absolute inset-0 w-full h-full rounded-2xl shadow-lg cursor-pointer',
-                'backface-hidden bg-white',
-              )}
-              style={flashcardFrontStyle}
-            >
-              {/* Difficulty Tag */}
-              <div className="absolute top-4 left-4 z-10">
-                <Tag
-                  color={getDifficultyColor(currentCard.difficulty)}
-                  className="text-sm font-semibold"
-                >
-                  {currentCard.difficulty.toUpperCase()}
-                </Tag>
-              </div>
-
-              {/* Star Icon */}
-              <button
-                type="button"
-                onClick={onToggleStar}
-                className="absolute top-4 right-4 z-10 p-2 rounded-full hover:bg-gray-100 transition-colors cursor-pointer"
-                aria-label={currentCard.isStarred ? 'Unstar card' : 'Star card'}
-              >
-                <Star
-                  size={24}
-                  className={cn(
-                    'transition-colors',
-                    currentCard.isStarred
-                      ? 'fill-yellow-400 text-yellow-400'
-                      : 'text-gray-400',
-                  )}
-                />
-              </button>
-
-              {/* Question Content */}
-              <div className="h-full flex flex-col items-center justify-center p-8">
-                <Text className="text-xl text-center mb-4 font-bold text-gray-900">
-                  {currentCard.question}
-                </Text>
-                <div className="flex items-center gap-2 text-gray-500 text-sm mt-4">
-                  <RotateCcw size={16} />
-                  <span>Click to reveal answer</span>
-                </div>
-              </div>
-            </div>
-
-            {/* Back Side (Answer) */}
-            <div
-              className={cn(
-                'absolute inset-0 w-full h-full rounded-2xl shadow-lg cursor-pointer',
-                'backface-hidden bg-linear-to-br from-(--ant-color-primary) to-(--ant-color-primary)/80',
-                'rotate-y-180',
-              )}
-              style={flashcardBackStyleStyle}
-            >
-              {/* Difficulty Tag */}
-              <div className="absolute top-4 left-4 z-10">
-                <Tag
-                  color={getDifficultyColor(currentCard.difficulty)}
-                  className="text-sm font-semibold"
-                >
-                  {currentCard.difficulty.toUpperCase()}
-                </Tag>
-              </div>
-
-              {/* Star Icon */}
-              <button
-                type="button"
-                onClick={onToggleStar}
-                className="absolute top-4 right-4 z-10 p-2 rounded-full hover:bg-white/20 transition-colors"
-                aria-label={currentCard.isStarred ? 'Unstar card' : 'Star card'}
-              >
-                <Star
-                  size={24}
-                  className={cn(
-                    'transition-colors',
-                    currentCard.isStarred
-                      ? 'fill-yellow-400 text-yellow-400'
-                      : 'text-white',
-                  )}
-                />
-              </button>
-
-              {/* Answer Content */}
-              <div className="h-full flex flex-col items-center justify-center p-8">
-                <ReactMarkdown
-                  components={{
-                    p: (props) => (
-                      <p className="text-white">{props.children}</p>
-                    ),
-                  }}
-                >
-                  {currentCard.answer}
-                </ReactMarkdown>
-
-                <div className="flex items-center gap-2 text-white/90 text-sm mt-4">
-                  <RotateCcw size={16} />
-                  <span className="font-semibold">Click to see question</span>
-                </div>
-              </div>
-            </div>
-          </div>
+            <p className="text-section">{currentCard.question}</p>
+          </CardSide>
+          <CardSide
+            {...sideProps}
+            side="back"
+            isVisible={isFlipped}
+            flipLabel="Show question"
+          >
+            <Markdown className="text-item font-normal">
+              {currentCard.answer}
+            </Markdown>
+          </CardSide>
         </div>
       </div>
 
-      {/* Navigation Controls */}
-      <div className="flex items-center justify-center gap-4">
+      <div className="mt-6 flex items-center justify-center gap-4 sm:gap-6">
         <Button
           icon={<ChevronLeft size={18} />}
           onClick={onPrevious}
           disabled={currentIndex === 0}
-          size="large"
         >
           Previous
         </Button>
-
-        <div className="px-6 py-2 bg-gray-100 rounded-lg">
-          <Text className="text-base font-medium text-gray-700">
-            {currentIndex + 1} / {totalCards}
-          </Text>
-        </div>
-
+        <span className="tabular-nums" aria-live="polite">
+          {currentIndex + 1} of {totalCards}
+        </span>
         <Button
           icon={<ChevronRight size={18} />}
+          iconPlacement="end"
           onClick={onNext}
           disabled={currentIndex >= totalCards - 1}
-          size="large"
         >
           Next
         </Button>
       </div>
-    </Card>
+      <p className="mt-4 text-center text-small text-muted pointer-coarse:hidden">
+        Press Space to flip the card, and the left and right arrows to move
+        between cards.
+      </p>
+    </section>
   )
 }
 

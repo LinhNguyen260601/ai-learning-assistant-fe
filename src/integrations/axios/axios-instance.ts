@@ -1,7 +1,8 @@
 import axios from 'axios'
-import type { AxiosError , InternalAxiosRequestConfig } from 'axios'
+import type { AxiosError, InternalAxiosRequestConfig } from 'axios'
 import { useAuthStore } from '@/stores'
 import { authService } from '@/services'
+import { SESSION_EXPIRED_FLAG } from '@/constants/session'
 
 const axiosInstance = axios.create({
   baseURL: import.meta.env.VITE_API_URL,
@@ -12,7 +13,6 @@ type RetryableConfig = InternalAxiosRequestConfig & { _retried?: boolean }
 
 /** Set on the error when the session ended, so callers skip their own toast. */
 export const SESSION_EXPIRED = 'isSessionExpired'
-export const SESSION_EXPIRED_FLAG = 'session-expired'
 
 // Login, register, refresh and logout answer 401 for their own reasons.
 const AUTH_ENDPOINTS = [

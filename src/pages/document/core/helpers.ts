@@ -1,9 +1,13 @@
-import type { Difficulty } from '@/types/flashcard'
+import type { DocumentTab } from '@/pages/document/core/types'
 
-export const getDifficultyColor = (difficulty: Difficulty) =>
-  ({
-    easy: 'green',
-    medium: 'orange',
-    hard: 'red',
-    default: 'default',
-  })[difficulty] || 'default'
+const DOCUMENT_TABS: Array<DocumentTab> = [
+  'content',
+  'chat',
+  'ai-actions',
+  'flashcards',
+  'quiz',
+]
+
+/** The tab named in the URL, or reading when it is missing or unknown */
+export const getActiveTab = (tab: string | undefined): DocumentTab =>
+  DOCUMENT_TABS.find((known) => known === tab) ?? 'content'

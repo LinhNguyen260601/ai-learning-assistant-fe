@@ -1,102 +1,108 @@
 import { useQuery } from '@tanstack/react-query'
-import { Card, Typography } from 'antd'
-import { BookOpen, ClipboardCheck, Clock, FileText } from 'lucide-react'
-import isEmpty from 'lodash/isEmpty'
-import type { ActivityItemProps } from '@/pages/dashboard/components/ActivityItem'
-import { dashboardService } from '@/services'
-import { ActivityItem, SummaryCard } from '@/pages/dashboard/components'
+import { Button } from 'antd'
+import { BookOpen, ClipboardCheck, FileText, Plus } from 'lucide-react'
+import { Suspense, lazy } from 'react'
+import { StateMessage } from '@/components'
 import { QUERY_KEY } from '@/constants'
+import { useToggle } from '@/hooks'
+import {
+  ActivityItem,
+  DashboardSkeleton,
+  FirstUploadPanel,
+  ResumePanel,
+  SummaryCard,
+} from '@/pages/dashboard/components'
+import { getLatestDocument, toRecentActivity } from '@/pages/dashboard/core'
+import { dashboardService } from '@/services'
 
-const { Title, Text } = Typography
+const UploadDocumentModal = lazy(
+  () => import('@/pages/document/components/UploadDocumentModal'),
+)
 
 const Dashboard = () => {
-  const { data } = useQuery({
+  const { value: isUploadOpen, open, close } = useToggle(false)
+  const { data, isPending, refetch } = useQuery({
     queryKey: [QUERY_KEY.DASHBOARD],
     queryFn: () => dashboardService.getDashboard(),
-    refetchOnMount: (query) => !query.state.data,
-    select: (res) => {
-      const normarlizedDocuments = res.recentActivity.documents.map((doc) => ({
-        id: doc._id,
-        type: 'document',
-        title: doc.title,
-        date: new Date(doc.lastAccessed),
-        color: 'blue',
-      })) as Array<ActivityItemProps>
-
-      const normarlizedQuizzes = res.recentActivity.quizzes.map((quiz) => ({
-        id: quiz._id,
-        type: 'quiz',
-        documentId: quiz.documentId,
-        title: quiz.title,
-        date: new Date(quiz.completedAt ?? ''),
-        color: 'green',
-      })) as Array<ActivityItemProps>
-
-      return {
-        overview: res.overview,
-        recentActivity: normarlizedDocuments.concat(normarlizedQuizzes),
-      }
-    },
+    // Opening, adding or deleting a document changes this page
+    refetchOnMount: 'always',
   })
 
+  if (isPending) return <DashboardSkeleton />
+
+  if (!data) {
+    return (
+      <main className="p-4 sm:p-8">
+        <h1 className="sr-only">Dashboard</h1>
+        <StateMessage
+          title="Your dashboard did not load"
+          description="Check your connection, then try again."
+          action={
+            <Button type="primary" onClick={() => refetch()}>
+              Try again
+            </Button>
+          }
+        />
+      </main>
+    )
+  }
+
+  const { overview, recentActivity } = data
+  const latestDocument = getLatestDocument(recentActivity.documents)
+  const activity = toRecentActivity(recentActivity)
+
   return (
-    <main className="p-6">
-      <header className="mb-8">
-        <Title level={1} className="mb-2! text-2xl! font-bold! text-gray-900!">
-          Dashboard
-        </Title>
-        <Text className="text-base text-gray-500">
-          Track your learning progress and activity
-        </Text>
+    <main className="mx-auto max-w-6xl p-4 sm:p-8">
+      <header className="flex flex-wrap items-center justify-between gap-4">
+        <h1 className="text-page-title">Dashboard</h1>
+        <Button icon={<Plus size={18} />} onClick={open}>
+          Upload document
+        </Button>
       </header>
 
-      <section className="mb-8">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <SummaryCard
-            title="Total Documents"
-            value={data?.overview.totalDocuments ?? 0}
-            icon={<FileText size={24} className="text-white" />}
-            iconBgColor="bg-blue-500"
-          />
-          <SummaryCard
-            title="Total Flashcards"
-            value={data?.overview.totalFlashcards ?? 0}
-            icon={<BookOpen size={24} className="text-white" />}
-            iconBgColor="bg-gradient-to-br from-purple-500 to-pink-500"
-          />
-          <SummaryCard
-            title="Total Quizzes"
-            value={data?.overview.totalQuizzes ?? 0}
-            icon={<ClipboardCheck size={24} className="text-white" />}
-            iconBgColor="bg-green-500"
-          />
-        </div>
+      <div className="mt-6">
+        {latestDocument && <ResumePanel document={latestDocument} />}
+        {!latestDocument && overview.totalDocuments === 0 && (
+          <FirstUploadPanel onUpload={open} />
+        )}
+      </div>
+
+      <ul className="mt-6 grid grid-cols-3 divide-x divide-line rounded-control border border-line bg-white">
+        <SummaryCard
+          label="Documents"
+          value={overview.totalDocuments}
+          icon={FileText}
+        />
+        <SummaryCard
+          label="Flashcards"
+          value={overview.totalFlashcards}
+          icon={BookOpen}
+        />
+        <SummaryCard
+          label="Quizzes"
+          value={overview.totalQuizzes}
+          icon={ClipboardCheck}
+        />
+      </ul>
+
+      <section className="mt-10">
+        <h2 className="text-section">Recent activity</h2>
+        {activity.length > 0 ? (
+          <ul className="mt-4 divide-y divide-line overflow-hidden rounded-control border border-line bg-white">
+            {activity.map((item) => (
+              <ActivityItem key={`${item.type}-${item.id}`} item={item} />
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-2 text-muted">
+            Documents you open and quizzes you take will show up here.
+          </p>
+        )}
       </section>
 
-      <section className="w-full">
-        <Card className="shadow-sm w-full">
-          <div className="flex items-center gap-2 mb-6">
-            <div className="size-8 rounded-full bg-gray-100 flex items-center justify-center">
-              <Clock size={16} className="text-gray-600" />
-            </div>
-            <Title level={2} className="mb-0! font-bold! text-gray-900!">
-              Recent Activity
-            </Title>
-          </div>
-
-          <div className="space-y-3">
-            {!isEmpty(data?.recentActivity) ? (
-              data?.recentActivity.map((activity) => (
-                <ActivityItem key={activity.id} item={activity} />
-              ))
-            ) : (
-              <div className="py-8 text-center">
-                <Text className="text-gray-500">No recent activity</Text>
-              </div>
-            )}
-          </div>
-        </Card>
-      </section>
+      <Suspense fallback={null}>
+        <UploadDocumentModal open={isUploadOpen} onCancel={close} />
+      </Suspense>
     </main>
   )
 }

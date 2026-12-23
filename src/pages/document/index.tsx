@@ -1,3 +1,9 @@
+import { useQuery } from '@tanstack/react-query'
+import { useSearch } from '@tanstack/react-router'
+import { Button } from 'antd'
+import { Plus } from 'lucide-react'
+import type { DocumentsResponse } from '@/pages/document/core'
+import { StateMessage } from '@/components'
 import { QUERY_KEY } from '@/constants'
 import { useToggle } from '@/hooks'
 import {
@@ -5,80 +11,68 @@ import {
   DocumentCardSkeleton,
   UploadDocumentModal,
 } from '@/pages/document/components'
-import type { DocumentsResponse } from '@/pages/document/core'
 import { documentsService } from '@/services'
-import { useQuery } from '@tanstack/react-query'
-import { Button, Empty, Typography } from 'antd'
-import { Plus } from 'lucide-react'
 
-const { Title, Text } = Typography
-
-const Document = () => {
-  const {
-    data: documentsResponse,
-    isLoading: isLoadingDocumentsResponse,
-    isRefetching: isRefetchingDocumentsResponse,
-  } = useQuery<DocumentsResponse>({
-    queryKey: [QUERY_KEY.DOCUMENTS],
-    queryFn: documentsService.getDocuments,
-    refetchOnMount: (query) => !query.state.data,
+const Documents = () => {
+  const search: { documentId?: string } = useSearch({
+    from: '/_authenticated/documents',
   })
-
-  const documents = documentsResponse?.documents || []
-
   const { value: isUploadModalOpen, open, close } = useToggle(false)
 
-  const handleCloseUploadModal = () => {
-    close()
-  }
+  const { data, isPending, refetch } = useQuery<DocumentsResponse>({
+    queryKey: [QUERY_KEY.DOCUMENTS],
+    queryFn: documentsService.getDocuments,
+    // Also refetch after an upload made from the dashboard
+    refetchOnMount: (query) => !query.state.data || query.state.isInvalidated,
+  })
 
-  if (isLoadingDocumentsResponse || isRefetchingDocumentsResponse) {
-    return <DocumentCardSkeleton />
-  }
+  if (isPending) return <DocumentCardSkeleton />
+
+  const uploadButton = (
+    <Button type="primary" icon={<Plus size={18} />} onClick={open}>
+      Upload document
+    </Button>
+  )
 
   return (
-    <main className="p-6">
-      <header className="mb-8 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
-        <article>
-          <Title
-            level={1}
-            className="mb-2! text-2xl! font-bold! text-gray-900!"
-          >
-            My Documents
-          </Title>
-          <Text className="text-base text-gray-500">
-            Manage and organize your learning materials.
-          </Text>
-        </article>
-        <Button
-          type="primary"
-          size="large"
-          icon={<Plus size={20} />}
-          onClick={open}
-        >
-          Upload Document
-        </Button>
+    <main className="mx-auto max-w-6xl p-4 sm:p-8">
+      <header className="flex flex-wrap items-center justify-between gap-4">
+        <h1 className="text-page-title">Documents</h1>
+        {uploadButton}
       </header>
 
-      {documents.length > 0 ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 items-stretch">
-          {documents.map((document) => (
+      {!data && (
+        <StateMessage
+          title="Your documents did not load"
+          description="Check your connection, then try again."
+          action={<Button onClick={() => refetch()}>Try again</Button>}
+        />
+      )}
+
+      {data?.documents.length === 0 && (
+        <StateMessage
+          robot
+          title="No documents yet"
+          description="Upload a PDF to read it, ask questions about it, and make flashcards and quizzes from it."
+          action={uploadButton}
+        />
+      )}
+
+      {!!data?.documents.length && (
+        <ul className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {data.documents.map((document) => (
             <DocumentCard key={document._id} document={document} />
           ))}
-        </div>
-      ) : (
-        <Empty
-          description="No documents yet"
-          image={Empty.PRESENTED_IMAGE_SIMPLE}
-        />
+        </ul>
       )}
 
       <UploadDocumentModal
         open={isUploadModalOpen}
-        onCancel={handleCloseUploadModal}
+        onCancel={close}
+        documentId={search.documentId}
       />
     </main>
   )
 }
 
-export default Document
+export default Documents

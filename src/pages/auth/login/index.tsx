@@ -1,90 +1,65 @@
 import { Link } from '@tanstack/react-router'
 import { Button, Form, Input } from 'antd'
-import { UserRound } from 'lucide-react'
-import Logo from '@/components/Logo'
-import { hasFormErrors } from '@/utils'
+import AuthLayout from '@/pages/auth/components/AuthLayout'
+import { LOGIN_COPY } from '@/pages/auth/copy'
 import {
-  PASSWORD_FORM_RULES,
   EMAIL_FORM_RULES,
+  PASSWORD_FORM_RULES,
   useLoginController,
 } from '@/pages/auth/login/core'
+import { preloadAuthService } from '@/pages/auth/core/auth-service'
+import { hasFormErrors } from '@/utils/form'
 
 const Login = () => {
   const { form, onFinish, isPending } = useLoginController()
 
   return (
-    <main className="bg-gray-50">
-      <section className="min-h-screen flex flex-col items-center justify-center py-6 px-4">
-        <article className="max-w-[480px] w-full p-6 sm:p-8 rounded-2xl bg-white border border-gray-200 shadow-sm">
-          <header>
-            <figure className="mb-4">
-              <Logo className="mx-auto h-36 w-auto sm:h-44" />
-            </figure>
-            <h1 className="text-slate-900 text-center text-3xl font-semibold">
-              Welcome back
-            </h1>
-            <p className="text-gray-500 text-center text-sm font-medium">
-              Sign in to continue your journey
-            </p>
-          </header>
+    <AuthLayout {...LOGIN_COPY}>
+      <Form
+        form={form}
+        onFinish={onFinish}
+        onFocus={preloadAuthService}
+        layout="vertical"
+        size="large"
+      >
+        <Form.Item name="email" required label="Email" rules={EMAIL_FORM_RULES}>
+          <Input autoComplete="email" placeholder="name@example.com" />
+        </Form.Item>
 
-          <section>
-            <h2 className="sr-only">Login form</h2>
-            <Form
-              form={form}
-              onFinish={onFinish}
-              className="mt-6 space-y-6"
-              layout="vertical"
+        <Form.Item
+          name="password"
+          required
+          label="Password"
+          rules={PASSWORD_FORM_RULES}
+        >
+          <Input.Password autoComplete="current-password" />
+        </Form.Item>
+
+        <Form.Item shouldUpdate>
+          {() => (
+            <Button
+              htmlType="submit"
+              type="primary"
+              className="w-full"
+              disabled={hasFormErrors(form) || isPending}
+              loading={isPending}
             >
-              <Form.Item
-                name="email"
-                required
-                label="Email"
-                rules={EMAIL_FORM_RULES}
-              >
-                <Input
-                  placeholder="example@gmail.com"
-                  suffix={<UserRound size={14} className="text-[#00000073]" />}
-                />
-              </Form.Item>
+              Sign in
+            </Button>
+          )}
+        </Form.Item>
+      </Form>
 
-              <Form.Item
-                name="password"
-                required
-                label="Password"
-                rules={PASSWORD_FORM_RULES}
-              >
-                <Input.Password placeholder="********" />
-              </Form.Item>
-
-              <Form.Item shouldUpdate>
-                {() => (
-                  <Button
-                    htmlType="submit"
-                    type="primary"
-                    size="large"
-                    className="w-full mt-3"
-                    disabled={hasFormErrors(form) || isPending}
-                    loading={isPending}
-                  >
-                    Sign in
-                  </Button>
-                )}
-              </Form.Item>
-              <p className="text-slate-900 text-sm text-center">
-                Don't have an account?{' '}
-                <Link
-                  to="/register"
-                  className="text-blue-700 hover:text-blue-800 hover:underline ml-1 whitespace-nowrap font-semibold"
-                >
-                  Register here
-                </Link>
-              </p>
-            </Form>
-          </section>
-        </article>
-      </section>
-    </main>
+      <p>
+        New here?{' '}
+        <Link
+          to="/register"
+          className="font-semibold text-primary underline underline-offset-4"
+        >
+          Create an account
+        </Link>
+      </p>
+    </AuthLayout>
   )
 }
 

@@ -1,41 +1,17 @@
-import { Card, Typography } from 'antd'
-import { cn } from '@/utils'
-
-const { Title, Text } = Typography
+import type { LucideIcon } from 'lucide-react'
 
 interface SummaryCardProps {
-  title: string
+  label: string
   value: number
-  iconBgColor: string
-  icon: React.ReactNode
+  icon: LucideIcon
 }
 
-const SummaryCard = ({ title, value, icon, iconBgColor }: SummaryCardProps) => {
-  return (
-    <Card className="shadow-sm hover:shadow-md transition-shadow">
-      <div className="relative">
-        <div className="flex flex-col">
-          <Text className="text-xs font-medium text-gray-500 uppercase tracking-wide mb-2">
-            {title}
-          </Text>
-          <Title
-            level={2}
-            className="mb-0! text-3xl! font-bold! text-gray-900!"
-          >
-            {value}
-          </Title>
-        </div>
-        <div
-          className={cn(
-            'absolute top-0 right-0 w-12 h-12 rounded-lg flex items-center justify-center',
-            iconBgColor,
-          )}
-        >
-          {icon}
-        </div>
-      </div>
-    </Card>
-  )
-}
+const SummaryCard = ({ label, value, icon: Icon }: SummaryCardProps) => (
+  <li className="flex flex-col items-center gap-1 px-2 py-4 sm:flex-row sm:gap-3 sm:px-6">
+    <Icon size={20} className="shrink-0 text-primary" aria-hidden="true" />
+    <span className="text-section">{value}</span>
+    <span className="text-small text-muted sm:text-body">{label}</span>
+  </li>
+)
 
 export default SummaryCard

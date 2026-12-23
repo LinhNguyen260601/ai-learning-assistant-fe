@@ -6,7 +6,7 @@ const RequiredMark: FormProps['requiredMark'] = (label, { required }) => {
   return (
     <>
       {label}
-      <span className="ant-required-mark ml-1">*</span>
+      <span className="ml-1 text-danger font-semibold">*</span>
     </>
   )
 }

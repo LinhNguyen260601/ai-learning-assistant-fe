@@ -21,6 +21,9 @@ const getErrorMessage = (error: unknown) => {
     if (isArray(responseError)) return responseError[0]
     if (isString(responseError)) return responseError
 
+    if (error.code === AxiosError.ECONNABORTED)
+      return 'The server took too long to answer. Please try again.'
+
     return error.message
   }
 }

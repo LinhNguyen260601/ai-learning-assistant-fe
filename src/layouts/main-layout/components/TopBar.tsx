@@ -1,33 +1,32 @@
-import { Avatar, Badge, Button, Divider, Dropdown, Flex } from 'antd'
-import { Header } from 'antd/es/layout/layout'
+import { Avatar, Button, Dropdown } from 'antd'
 import {
-  ArrowLeftToLine,
-  ArrowRightToLine,
-  Bell,
   LogOut,
+  Menu,
+  PanelLeftClose,
+  PanelLeftOpen,
   UserRound,
 } from 'lucide-react'
 import type { MenuProps } from 'antd'
 import { useAuthStore } from '@/stores'
 
 interface TopBarProps {
+  isMobile: boolean
   collapsed: boolean
-  onToggle: () => void
+  onMenuButtonClick: () => void
   onLogoutClick: () => void
   onProfileClick: () => void
-  onNotificationClick: () => void
 }
 
-const TopBar: React.FC<TopBarProps> = ({
+const TopBar = ({
+  isMobile,
   collapsed,
-  onToggle,
+  onMenuButtonClick,
   onLogoutClick,
   onProfileClick,
-  onNotificationClick,
-}) => {
-  const user = useAuthStore().user
+}: TopBarProps) => {
+  const user = useAuthStore((state) => state.user)
 
-  const menuProps: MenuProps = {
+  const menu: MenuProps = {
     items: [
       {
         key: 'profile',
@@ -35,74 +34,53 @@ const TopBar: React.FC<TopBarProps> = ({
         label: 'Profile',
         onClick: onProfileClick,
       },
-      {
-        type: 'divider',
-      },
+      { type: 'divider' },
       {
         key: 'logout',
         icon: <LogOut size={16} />,
-        label: 'Logout',
+        label: 'Sign out',
         danger: true,
         onClick: onLogoutClick,
       },
     ],
   }
 
+  const sidebarLabel = collapsed ? 'Expand sidebar' : 'Collapse sidebar'
+  const SidebarIcon = collapsed ? PanelLeftOpen : PanelLeftClose
+  const MenuIcon = isMobile ? Menu : SidebarIcon
+
   return (
-    <Header className="bg-white! px-0! border-b border-gray-200 flex justify-between items-center">
+    <header className="flex h-16 shrink-0 items-center justify-between border-b border-line bg-white px-3 sm:px-5">
       <Button
         type="text"
-        icon={
-          collapsed ? (
-            <ArrowRightToLine size={20} className="pt-1" />
-          ) : (
-            <ArrowLeftToLine size={20} className="pt-1" />
-          )
-        }
-        onClick={onToggle}
-        className="size-16!"
-        aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+        icon={<MenuIcon size={20} />}
+        onClick={onMenuButtonClick}
+        aria-label={isMobile ? 'Open menu' : sidebarLabel}
       />
 
-      <Flex gap={16} align="center" className="w-60">
-        <Button
-          type="text"
-          icon={
-            <Badge dot>
-              <Bell size={20} className=" translate-y-1" />
-            </Badge>
-          }
-          onClick={onNotificationClick}
-          className="flex items-center justify-center"
-          aria-label="Notifications"
-        />
-
-        <Divider orientation="vertical" className="h-8!" />
-
-        <Dropdown menu={menuProps}>
-          <button
-            type="button"
-            className="flex items-center gap-2 cursor-pointer hover:opacity-80 transition-opacity"
-            aria-label="User menu"
-          >
-            <Avatar
-              src={user?.profileImage}
-              icon={!user?.profileImage && <UserRound size={20} />}
-              alt={user?.username || 'User'}
-              className="border border-gray-200"
-            />
-            <Flex vertical gap={2}>
-              <span className="text-sm font-medium text-gray-700 text-left">
-                {user?.username || 'User'}
-              </span>
-              <span className="text-xs font-medium text-gray-500">
-                {user?.email || ''}
-              </span>
-            </Flex>
-          </button>
-        </Dropdown>
-      </Flex>
-    </Header>
+      <Dropdown menu={menu} trigger={['click']} placement="bottomRight">
+        <button
+          type="button"
+          className="flex cursor-pointer items-center gap-3 rounded-control px-2 py-1 text-left hover:bg-page"
+          aria-label="User menu"
+        >
+          <Avatar
+            src={user?.profileImage}
+            icon={!user?.profileImage && <UserRound size={18} />}
+            alt=""
+            className="shrink-0 bg-primary-soft text-primary"
+          />
+          <span className="hidden min-w-0 flex-col sm:flex">
+            <span className="max-w-48 truncate font-semibold">
+              {user?.username || 'User'}
+            </span>
+            <span className="max-w-48 truncate text-small text-muted">
+              {user?.email}
+            </span>
+          </span>
+        </button>
+      </Dropdown>
+    </header>
   )
 }
 

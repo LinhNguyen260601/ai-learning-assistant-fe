@@ -1,102 +1,74 @@
-import { PASSWORD_FORM_RULES, EMAIL_FORM_RULES } from '@/pages/auth/login/core'
-import {
-  useRegisterController,
-  USERNAME_FORM_RULES,
-} from '@/pages/auth/register/core'
-import Logo from '@/components/Logo'
-import { hasFormErrors } from '@/utils'
 import { Link } from '@tanstack/react-router'
 import { Button, Form, Input } from 'antd'
-import { Mail, User } from 'lucide-react'
+import AuthLayout from '@/pages/auth/components/AuthLayout'
+import { REGISTER_COPY } from '@/pages/auth/copy'
+import { EMAIL_FORM_RULES, PASSWORD_FORM_RULES } from '@/pages/auth/login/core'
+import {
+  USERNAME_FORM_RULES,
+  useRegisterController,
+} from '@/pages/auth/register/core'
+import { preloadAuthService } from '@/pages/auth/core/auth-service'
+import { hasFormErrors } from '@/utils/form'
 
 const Register = () => {
   const { form, onFinish, isPending } = useRegisterController()
 
   return (
-    <main className="bg-gray-50">
-      <section className="min-h-screen flex flex-col items-center justify-center py-6 px-4">
-        <article className="max-w-[530px] w-full p-6 sm:p-8 rounded-2xl bg-white border border-gray-200 shadow-sm">
-          <header className="mb-6">
-            <figure className="mb-4">
-              <Logo className="mx-auto h-36 w-auto sm:h-44" />
-            </figure>
-            <h1 className="text-slate-900 text-center text-3xl font-semibold">
-              Welcome to AI Learning Assistant
-            </h1>
-            <p className="text-gray-500 text-center text-sm font-medium">
-              Create an account to continue your journey
-            </p>
-          </header>
+    <AuthLayout {...REGISTER_COPY}>
+      <Form
+        form={form}
+        onFinish={onFinish}
+        onFocus={preloadAuthService}
+        layout="vertical"
+        size="large"
+      >
+        <Form.Item
+          name="username"
+          required
+          label="Username"
+          rules={USERNAME_FORM_RULES}
+        >
+          <Input autoComplete="username" />
+        </Form.Item>
 
-          <section>
-            <h2 className="sr-only">Register form</h2>
-            <Form
-              form={form}
-              onFinish={onFinish}
-              className="mt-6 space-y-6"
-              layout="vertical"
+        <Form.Item name="email" required label="Email" rules={EMAIL_FORM_RULES}>
+          <Input autoComplete="email" placeholder="name@example.com" />
+        </Form.Item>
+
+        <Form.Item
+          name="password"
+          required
+          label="Password"
+          rules={PASSWORD_FORM_RULES}
+        >
+          <Input.Password autoComplete="new-password" />
+        </Form.Item>
+
+        <Form.Item shouldUpdate>
+          {() => (
+            <Button
+              htmlType="submit"
+              type="primary"
+              className="w-full"
+              disabled={hasFormErrors(form) || isPending}
+              loading={isPending}
             >
-              <Form.Item
-                name="username"
-                required
-                label="Username"
-                rules={USERNAME_FORM_RULES}
-              >
-                <Input
-                  placeholder="johndoe"
-                  suffix={<User size={14} className="text-[#00000073]" />}
-                />
-              </Form.Item>
+              Create account
+            </Button>
+          )}
+        </Form.Item>
+      </Form>
 
-              <Form.Item
-                name="email"
-                required
-                label="Email"
-                rules={EMAIL_FORM_RULES}
-              >
-                <Input
-                  placeholder="example@gmail.com"
-                  suffix={<Mail size={14} className="text-[#00000073]" />}
-                />
-              </Form.Item>
-
-              <Form.Item
-                name="password"
-                required
-                label="Password"
-                rules={PASSWORD_FORM_RULES}
-              >
-                <Input.Password placeholder="********" />
-              </Form.Item>
-
-              <Form.Item shouldUpdate>
-                {() => (
-                  <Button
-                    htmlType="submit"
-                    type="primary"
-                    size="large"
-                    className="w-full mt-3"
-                    disabled={hasFormErrors(form) || isPending}
-                    loading={isPending}
-                  >
-                    Register
-                  </Button>
-                )}
-              </Form.Item>
-              <p className="text-slate-900 text-sm text-center">
-                Already have an account?{' '}
-                <Link
-                  to="/login"
-                  className="text-blue-700 hover:text-blue-800 hover:underline ml-1 whitespace-nowrap font-semibold"
-                >
-                  Login here
-                </Link>
-              </p>
-            </Form>
-          </section>
-        </article>
-      </section>
-    </main>
+      <p>
+        Already have an account?{' '}
+        <Link
+          to="/login"
+          className="font-semibold text-primary underline underline-offset-4"
+        >
+          Sign in
+        </Link>
+      </p>
+    </AuthLayout>
   )
 }
 

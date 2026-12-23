@@ -4,7 +4,9 @@ import { Form, message } from 'antd'
 import { useCallback, useEffect } from 'react'
 import type { User } from '@/types'
 import { useAuthStore } from '@/stores'
-import { SESSION_EXPIRED_FLAG } from '@/integrations/axios/axios-instance'
+import { SESSION_EXPIRED_FLAG } from '@/constants/session'
+import { showLoadError } from '@/pages/auth/core/auth-service'
+import { useSleepingServer } from '@/pages/auth/core/useSleepingServer'
 
 export const useLoginController = () => {
   const [form] = Form.useForm()
@@ -16,7 +18,10 @@ export const useLoginController = () => {
       const token = useAuthStore.getState().token
       if (token) navigate({ to: '/dashboard', replace: true })
     },
+    onError: showLoadError,
   })
+
+  useSleepingServer(isPending)
 
   useEffect(() => {
     if (!sessionStorage.getItem(SESSION_EXPIRED_FLAG)) return

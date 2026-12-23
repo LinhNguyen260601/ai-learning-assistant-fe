@@ -1,66 +1,57 @@
 import { useQuery } from '@tanstack/react-query'
-import { Link } from '@tanstack/react-router'
-import { Empty, Typography } from 'antd'
-import { FlashcardSetCard, FlashcardsLoading } from './components'
-import { flashcardsService } from '@/services'
+import { Button } from 'antd'
+import { LinkButton, StateMessage } from '@/components'
 import { QUERY_KEY } from '@/constants'
-
-const { Title, Text } = Typography
+import {
+  FlashcardSetCard,
+  FlashcardsLoading,
+} from '@/pages/flashcards/components'
+import { flashcardsService } from '@/services'
 
 const Flashcards = () => {
-  const {
-    data: flashcardSetsData,
-    isLoading,
-    isError,
-  } = useQuery({
+  const { data, isPending, refetch } = useQuery({
     queryKey: [QUERY_KEY.FLASHCARD_SETS],
     queryFn: () => flashcardsService.getFlashcardSets(),
   })
 
-  const flashcardSets = flashcardSetsData?.flashcardSets || []
-  const count = flashcardSetsData?.count || 0
-
-  if (isLoading) return <FlashcardsLoading />
-
-  if (isError || !flashcardSetsData) {
-    return (
-      <div className="p-6 max-w-7xl mx-auto">
-        <Empty description="Failed to load flashcard sets" />
-      </div>
-    )
-  }
+  if (isPending) return <FlashcardsLoading />
 
   return (
-    <div className="p-6 max-w-7xl mx-auto">
-      <header className="mb-8">
-        <Title level={1} className="mb-2! text-2xl! font-bold! text-gray-900!">
-          All Flashcard Sets
-        </Title>
-        <Text className="text-base text-gray-500">
-          {count} {count === 1 ? 'set' : 'sets'} available
-        </Text>
-      </header>
+    <main className="mx-auto max-w-6xl p-4 sm:p-8">
+      <h1 className="text-page-title">Flashcards</h1>
 
-      {flashcardSets.length > 0 ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {flashcardSets.map((flashcardSet) => (
-            <Link
-              key={flashcardSet._id}
-              to="/documents/$id"
-              params={{ id: flashcardSet.documentId }}
-              search={{ tab: 'flashcards', flashcardSetId: flashcardSet._id }}
-            >
-              <FlashcardSetCard flashcardSet={flashcardSet} />
-            </Link>
-          ))}
-        </div>
-      ) : (
-        <Empty
-          description="No flashcard sets yet"
-          image={Empty.PRESENTED_IMAGE_SIMPLE}
+      {!data && (
+        <StateMessage
+          title="Your flashcards did not load"
+          description="Check your connection, then try again."
+          action={<Button onClick={() => refetch()}>Try again</Button>}
         />
       )}
-    </div>
+
+      {data?.flashcardSets.length === 0 && (
+        <StateMessage
+          robot
+          title="No flashcards yet"
+          description="Open a document and generate flashcards from it. They will all be listed here."
+          action={
+            <LinkButton color="primary" variant="solid" to="/documents">
+              Go to documents
+            </LinkButton>
+          }
+        />
+      )}
+
+      {!!data?.flashcardSets.length && (
+        <ul className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {data.flashcardSets.map((flashcardSet) => (
+            <FlashcardSetCard
+              key={flashcardSet._id}
+              flashcardSet={flashcardSet}
+            />
+          ))}
+        </ul>
+      )}
+    </main>
   )
 }
 

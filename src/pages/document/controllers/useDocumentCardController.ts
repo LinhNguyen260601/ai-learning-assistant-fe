@@ -13,14 +13,12 @@ const useDocumentCardController = (documentId: string) => {
       mutationFn: documentsService.deleteDocument,
       onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: [QUERY_KEY.DOCUMENTS] })
+        queryClient.invalidateQueries({ queryKey: [QUERY_KEY.DASHBOARD] })
+        queryClient.invalidateQueries({ queryKey: [QUERY_KEY.FLASHCARD_SETS] })
+        close()
       },
     },
   )
-
-  const handleDeleteClick = (event: React.MouseEvent) => {
-    event.stopPropagation()
-    open()
-  }
 
   const handleDeleteConfirm = useCallback(() => {
     deleteDocumentMutation(documentId)
@@ -33,7 +31,7 @@ const useDocumentCardController = (documentId: string) => {
   return {
     isDeleting,
     isDeleteModalOpen,
-    handleDeleteClick,
+    handleDeleteClick: open,
     handleDeleteConfirm,
     handleDeleteCancel,
   }
