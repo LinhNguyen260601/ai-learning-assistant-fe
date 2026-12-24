@@ -16,7 +16,7 @@ import {
 } from '@/pages/document/components'
 import DocumentDetailsSkeleton from '@/pages/document/components/DocumentDetailsSkeleton'
 import QuizLoading from '@/pages/document/components/QuizLoading'
-import { getActiveTab } from '@/pages/document/core'
+import { getActiveTab, getPageFromSearch } from '@/pages/document/core'
 import { documentsService } from '@/services'
 
 const Chat = lazy(() => import('@/pages/document/components/Chat'))
@@ -26,12 +26,17 @@ const Quizzes = lazy(() => import('@/pages/document/components/Quizzes'))
 
 const getTabs = (
   document: Document,
+  page: number | undefined,
 ): Array<{ key: DocumentTab; label: string; children: ReactNode }> => [
   {
     key: 'content',
     label: 'Read',
     children: (
-      <PDFDocument title={document.title} filePath={document.filePath} />
+      <PDFDocument
+        title={document.title}
+        filePath={document.filePath}
+        page={page}
+      />
     ),
   },
   {
@@ -76,7 +81,7 @@ const DocumentDetails = () => {
   const navigate = useNavigate()
   const isMobile = useIsMobile(1024)
   const { id } = useParams({ from: '/_authenticated/documents/$id' })
-  const search: { tab?: string } = useSearch({
+  const search: { tab?: string; page?: number } = useSearch({
     from: '/_authenticated/documents/$id',
   })
 
@@ -104,8 +109,11 @@ const DocumentDetails = () => {
     )
   }
 
+  const page = getPageFromSearch(search.page)
+
   const handleTabChange = (tab: string) => {
-    navigate({ to: '/documents/$id', params: { id }, search: { tab } })
+    // Keeping the page keeps the reader's place in the PDF
+    navigate({ to: '/documents/$id', params: { id }, search: { tab, page } })
   }
 
   const title = (
@@ -132,7 +140,7 @@ const DocumentDetails = () => {
       <Tabs
         activeKey={getActiveTab(search.tab)}
         onChange={handleTabChange}
-        items={getTabs(document)}
+        items={getTabs(document, page)}
         tabBarExtraContent={isMobile ? undefined : { left: title }}
         className="min-h-0 flex-1 [&>div>div]:h-full"
         classNames={{

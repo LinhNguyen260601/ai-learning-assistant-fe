@@ -1,4 +1,4 @@
-import { useMutation, useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate, useParams } from '@tanstack/react-router'
 import { useCallback, useState } from 'react'
 import type { QuizDetail } from '@/types'
@@ -9,6 +9,7 @@ import { quizService } from '@/services'
 
 const useQuizTakingController = () => {
   const navigate = useNavigate()
+  const queryClient = useQueryClient()
   const { id } = useParams({ from: '/_authenticated/quizzes/$id' })
 
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0)
@@ -31,6 +32,8 @@ const useQuizTakingController = () => {
       answers: Array<{ questionIndex: number; selectedAnswer: string }>,
     ) => quizService.submitQuiz(id, answers),
     onSuccess: () => {
+      // Taking a quiz again must not show the results of the last try
+      queryClient.removeQueries({ queryKey: [QUERY_KEY.QUIZ_RESULTS, id] })
       navigate({ to: '/quizzes/$id/results', params: { id } })
     },
   })

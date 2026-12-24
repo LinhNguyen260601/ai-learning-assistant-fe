@@ -30,6 +30,9 @@ const createHeaderToken = () => {
 axiosInstance.interceptors.request.use((config) => {
   config.headers.Authorization = createHeaderToken()
   config.headers.Accept = 'application/json'
+  // The server plans reviews and counts streaks by the student's own days
+  config.headers['X-Time-Zone'] =
+    Intl.DateTimeFormat().resolvedOptions().timeZone
   return config
 })
 

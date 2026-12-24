@@ -128,6 +128,8 @@ describe('quiz list', () => {
     const link = await screen.findByRole('link', { name: 'View results' })
     expect(link.getAttribute('href')).toBe('/quizzes/q1/results')
     expect(screen.getByText('Score: 70%')).toBeTruthy()
+    const again = screen.getByRole('link', { name: 'Take again' })
+    expect(again.getAttribute('href')).toBe('/quizzes/q1')
   })
 
   it('does not generate a quiz from an incomplete form', async () => {

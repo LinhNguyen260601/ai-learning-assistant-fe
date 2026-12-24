@@ -1,12 +1,42 @@
 import { Button, Input } from 'antd'
+import { Link, useParams } from '@tanstack/react-router'
 import { Send } from 'lucide-react'
+import type { ComponentProps } from 'react'
 import type { Message } from '@/pages/document/core'
 import { SkeletonBlock } from '@/components'
 import Logo from '@/components/Logo'
 import Markdown from '@/components/Markdown'
 import ChatLoadingIndicator from '@/pages/document/components/ChatLoadingIndicator'
 import { useChatController } from '@/pages/document/controllers'
-import { CHAT_STARTERS } from '@/pages/document/core'
+import {
+  CHAT_STARTERS,
+  getCitedPage,
+  linkCitations,
+} from '@/pages/document/core'
+
+/** Opens cited pages in the Read tab, and other links in a new tab */
+const AnswerLink = ({ href, children }: ComponentProps<'a'>) => {
+  const { id } = useParams({ from: '/_authenticated/documents/$id' })
+  const page = getCitedPage(href)
+
+  return page ? (
+    <Link
+      to="/documents/$id"
+      params={{ id }}
+      search={{ tab: 'content', page }}
+      aria-label={`Open page ${page}`}
+      className="rounded-control bg-primary-soft px-1.5 py-0.5 text-small font-semibold whitespace-nowrap text-primary"
+    >
+      {children}
+    </Link>
+  ) : (
+    <a href={href} target="_blank" rel="noreferrer">
+      {children}
+    </a>
+  )
+}
+
+const ANSWER_COMPONENTS = { a: AnswerLink }
 
 const ChatMessage = ({ message }: { message: Message }) =>
   message.role === 'user' ? (
@@ -16,8 +46,11 @@ const ChatMessage = ({ message }: { message: Message }) =>
   ) : (
     <li className="flex items-start gap-3">
       <Logo variant="mark" className="size-9 shrink-0" />
-      <Markdown className="min-w-0 rounded-control border border-line bg-white px-4 py-3">
-        {message.content}
+      <Markdown
+        className="min-w-0 rounded-control border border-line bg-white px-4 py-3"
+        components={ANSWER_COMPONENTS}
+      >
+        {linkCitations(message.content)}
       </Markdown>
     </li>
   )

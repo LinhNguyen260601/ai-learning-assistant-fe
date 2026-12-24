@@ -54,16 +54,26 @@ const QuizComponent = ({ quiz }: { quiz: QuizByDocumentIdResponse }) => {
         )}
       </div>
 
-      <div className="mt-auto">
+      <div className="mt-auto flex flex-wrap gap-3">
         {quiz.completedAt ? (
-          <LinkButton
-            color="primary"
-            variant="outlined"
-            to="/quizzes/$id/results"
-            params={params}
-          >
-            View results
-          </LinkButton>
+          <>
+            <LinkButton
+              color="primary"
+              variant="outlined"
+              to="/quizzes/$id/results"
+              params={params}
+            >
+              View results
+            </LinkButton>
+            <LinkButton
+              color="default"
+              variant="text"
+              to="/quizzes/$id"
+              params={params}
+            >
+              Take again
+            </LinkButton>
+          </>
         ) : (
           <LinkButton
             color="primary"
