@@ -1,8 +1,9 @@
 import { Link } from '@tanstack/react-router'
 import { Modal } from 'antd'
-import { BookOpen, ClipboardCheck, FileText } from 'lucide-react'
+import { BookOpen, ClipboardCheck } from 'lucide-react'
 import type { Document } from '@/types'
 import { MoreMenu } from '@/components'
+import DocumentCover from '@/pages/document/components/DocumentCover'
 import { useDocumentCardController } from '@/pages/document/controllers'
 import { formatFileSize, formatRelativeTime } from '@/utils/format'
 
@@ -21,31 +22,30 @@ const DocumentCard = ({ document }: { document: Document }) => {
   return (
     <li className="relative flex flex-col rounded-control border border-line bg-white p-5 hover:border-primary">
       <div className="flex items-start gap-4">
-        <span className="flex size-11 shrink-0 items-center justify-center rounded-control bg-primary-soft text-primary">
-          <FileText size={22} aria-hidden="true" />
-        </span>
-        <h2 className="min-w-0 flex-1 text-item wrap-anywhere">
-          {/* The link covers the whole card; the menu sits above it */}
-          <Link
-            to="/documents/$id"
-            params={{ id: document._id }}
-            className="line-clamp-3 text-ink after:absolute after:inset-0 after:rounded-control"
-          >
-            {document.title}
-          </Link>
-        </h2>
-        <div className="relative z-10 -mt-1.5 -mr-2.5">
+        <DocumentCover thumbnailUrl={document.thumbnailUrl} />
+        <div className="min-w-0 flex-1">
+          <h2 className="text-item wrap-anywhere">
+            {/* The link covers the whole card; the menu sits above it */}
+            <Link
+              to="/documents/$id"
+              params={{ id: document._id }}
+              className="line-clamp-3 text-ink after:absolute after:inset-0 after:rounded-control"
+            >
+              {document.title}
+            </Link>
+          </h2>
+          <p className="mt-1 text-small text-muted">
+            {formatFileSize(document.fileSize)}, uploaded{' '}
+            {formatRelativeTime(new Date(document.uploadDate)).toLowerCase()}
+          </p>
+        </div>
+        <div className="relative z-10 -mt-1.5 -mr-2.5 -ml-3">
           <MoreMenu
             label={`More options for ${document.title}`}
             onDelete={handleDeleteClick}
           />
         </div>
       </div>
-
-      <p className="mt-3 text-small text-muted">
-        {formatFileSize(document.fileSize)}, uploaded{' '}
-        {formatRelativeTime(new Date(document.uploadDate)).toLowerCase()}
-      </p>
 
       <ul className="mt-auto flex flex-wrap gap-x-5 gap-y-1 pt-4 text-small">
         <li className="flex items-center gap-1.5">

@@ -17,6 +17,8 @@ export interface Document {
   title: string
   fileName: string
   filePath: string
+  /** Picture of the first page. Older documents may not have one. */
+  thumbnailUrl?: string
   fileSize: number
   status: DocumentStatus
   lastAccessed: string
