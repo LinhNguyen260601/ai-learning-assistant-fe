@@ -38,6 +38,7 @@ export const makeDashboard = (
     totalFlashcards: 0,
     reviewedFlashcards: 0,
     starredFlashcards: 0,
+    dueFlashcards: 0,
     totalQuizzes: quizzes.length,
     completedQuizzes: 0,
     averageScore: 0,

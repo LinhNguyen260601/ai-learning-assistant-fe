@@ -18,7 +18,14 @@ const Flashcards = () => {
 
   return (
     <main className="mx-auto max-w-6xl p-4 sm:p-8">
-      <h1 className="text-page-title">Flashcards</h1>
+      <header className="flex flex-wrap items-center justify-between gap-4">
+        <h1 className="text-page-title">Flashcards</h1>
+        {!!data?.flashcardSets.length && (
+          <LinkButton color="primary" variant="solid" to="/review">
+            Review due cards
+          </LinkButton>
+        )}
+      </header>
 
       {!data && (
         <StateMessage

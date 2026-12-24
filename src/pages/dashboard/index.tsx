@@ -11,6 +11,7 @@ import {
   FirstUploadPanel,
   ResumePanel,
   SummaryCard,
+  TodayPanel,
 } from '@/pages/dashboard/components'
 import { getLatestDocument, toRecentActivity } from '@/pages/dashboard/core'
 import { dashboardService } from '@/services'
@@ -66,6 +67,15 @@ const Dashboard = () => {
           <FirstUploadPanel onUpload={open} />
         )}
       </div>
+
+      {overview.totalFlashcards > 0 && (
+        <div className="mt-6">
+          <TodayPanel
+            dueCount={overview.dueFlashcards}
+            streak={overview.studyStreak}
+          />
+        </div>
+      )}
 
       <ul className="mt-6 grid grid-cols-3 divide-x divide-line rounded-control border border-line bg-white">
         <SummaryCard

@@ -10,6 +10,7 @@ import { renderWithProviders } from '@/test/render'
 const getFlashcardSets = vi.spyOn(flashcardsService, 'getFlashcardSets')
 const getQuizzes = vi.spyOn(quizService, 'getQuizzesByDocumentId')
 const reviewFlashcard = vi.spyOn(flashcardsService, 'reviewFlashcard')
+const getTopicResults = vi.spyOn(quizService, 'getTopicResults')
 
 const route = {
   path: '/_authenticated/documents/$id',
@@ -37,17 +38,26 @@ const deleteFromMenu = async () => {
 beforeEach(() => {
   getFlashcardSets.mockResolvedValue(setsResponse as never)
   getQuizzes.mockResolvedValue([makeQuiz()] as never)
+  getTopicResults.mockResolvedValue([])
 })
 
 describe('flashcards tab', () => {
-  it('counts a card as reviewed once its answer was shown', async () => {
+  it('counts a card as reviewed once it is rated', async () => {
     reviewFlashcard.mockResolvedValue(undefined)
     renderWithProviders(<FlashCard />, route)
     await screen.findByText('1 of 3 reviewed')
     fireEvent.click(screen.getByRole('button', { name: /^Study/ }))
     fireEvent.click(await screen.findByRole('button', { name: /^Next/ }))
     fireEvent.click(await screen.findByRole('button', { name: 'Show answer' }))
-    await waitFor(() => expect(reviewFlashcard.mock.calls[0][0]).toBe('c2'))
+    fireEvent.click(await screen.findByRole('button', { name: 'Good' }))
+    await waitFor(() =>
+      expect(reviewFlashcard.mock.calls[0][0]).toEqual({
+        cardId: 'c2',
+        rating: 'good',
+      }),
+    )
+    // Moves on to the next card by itself
+    expect(await screen.findByText('3 of 3')).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'All sets' }))
     expect(await screen.findByText('2 of 3 reviewed')).toBeTruthy()
   })
@@ -109,6 +119,27 @@ describe('quizzes tab', () => {
     fireEvent.click(within(dialog).getByRole('button', { name: 'Generate' }))
     await waitFor(() => expect(generate).toHaveBeenCalled())
     await expectDocumentsOutdated(queryClient)
+  })
+
+  it('makes a quiz about the topics that went badly', async () => {
+    getTopicResults.mockResolvedValue([
+      { topic: 'Osmosis', correct: 1, total: 4, accuracy: 25 },
+      { topic: 'Cells', correct: 4, total: 5, accuracy: 80 },
+    ])
+    const generate = vi
+      .spyOn(aiService, 'generateQuiz')
+      .mockResolvedValue(undefined)
+    renderWithProviders(<Quizzes />, route)
+    expect(await screen.findByText('1 of 4 correct')).toBeTruthy()
+    expect(screen.queryByText('4 of 5 correct')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Quiz me on these' }))
+    await waitFor(() =>
+      expect(generate.mock.calls[0][0]).toEqual({
+        documentId: 'd1',
+        topics: ['Osmosis'],
+        title: 'Practice: Osmosis',
+      }),
+    )
   })
 
   it('marks the documents list as old after deleting a quiz', async () => {

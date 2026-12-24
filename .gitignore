@@ -8,3 +8,8 @@ count.txt
 .nitro
 .tanstack
 .wrangler
+
+# Claude Code: skills cài lại từ skills-lock.json
+.claude/skills/
+.agents/skills/
+.claude/settings.local.json

@@ -23,3 +23,18 @@ export interface FlashcardSetsResponse {
   flashcardSets: Array<FlashcardSet>
   count: number
 }
+
+/** How well a card was remembered. Decides when it comes back */
+export type Rating = 'again' | 'hard' | 'good' | 'easy'
+
+export interface DueCard extends FlashcardCard {
+  documentId: string
+  documentTitle: string
+}
+
+export interface DueCardsResponse {
+  /** The next cards to review, at most one session */
+  cards: Array<DueCard>
+  /** All cards due today */
+  total: number
+}

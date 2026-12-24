@@ -70,6 +70,16 @@ const historyMessage = (role: 'user' | 'assistant', content: string) => ({
   timestamp: '2026-12-22T00:00:00Z',
 })
 
+it('links a cited page to the document', async () => {
+  getChatHistory.mockResolvedValue([
+    historyMessage('assistant', 'Water moves [p. 12] [p. 13].'),
+  ])
+  renderWithProviders(<Chat />, route)
+  const link = await screen.findByRole('link', { name: 'Open page 12' })
+  expect(link.getAttribute('href')).toBe('/documents/d1?tab=content&page=12')
+  expect(screen.getByRole('link', { name: 'Open page 13' })).toBeTruthy()
+})
+
 const send = (input: HTMLTextAreaElement, value: string) => {
   fireEvent.change(input, { target: { value } })
   fireEvent.keyDown(input, { key: 'Enter' })

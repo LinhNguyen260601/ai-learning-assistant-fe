@@ -36,3 +36,10 @@ export interface QuizDetail extends Quiz {
   questions: Array<QuizQuestion>
   userAnswers: Array<QuizUserAnswer>
 }
+
+export interface TopicResult {
+  topic: string
+  correct: number
+  total: number
+  accuracy: number
+}

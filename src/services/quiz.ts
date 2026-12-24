@@ -1,5 +1,10 @@
 import { message } from 'antd'
-import type { ApiReponse, QuizByDocumentIdResponse, QuizDetail } from '@/types'
+import type {
+  ApiReponse,
+  QuizByDocumentIdResponse,
+  QuizDetail,
+  TopicResult,
+} from '@/types'
 import type {
   QuizResultsResponse,
   SubmitQuizResponse,
@@ -28,6 +33,19 @@ const QuizService = {
     })
     if (!response?.success) throw new Error(response?.message)
     return response.data
+  },
+
+  getTopicResults: async (documentId: string): Promise<Array<TopicResult>> => {
+    const response = await apiCall<
+      undefined,
+      ApiReponse<{ topics: Array<TopicResult> }>
+    >({
+      url: `/quizzes/${documentId}/topics`,
+      method: 'GET',
+      isShowError: false,
+    })
+    if (!response?.success) throw new Error(response?.message)
+    return response.data.topics
   },
 
   submitQuiz: async (

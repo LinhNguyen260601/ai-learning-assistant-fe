@@ -2,6 +2,7 @@ import { Button, Form, Input, InputNumber, Modal } from 'antd'
 import { Plus } from 'lucide-react'
 import { StateMessage } from '@/components'
 import QuizComponent from '@/pages/document/components/Quiz'
+import WeakTopics from '@/pages/document/components/WeakTopics'
 import QuizLoading from '@/pages/document/components/QuizLoading'
 import { useQuizzesController } from '@/pages/document/controllers'
 import {
@@ -11,6 +12,7 @@ import {
 
 const Quizzes = () => {
   const {
+    documentId,
     form,
     quizzes,
     isLoading,
@@ -58,6 +60,8 @@ const Quizzes = () => {
           action={generateButton}
         />
       )}
+
+      {quizzes.length > 0 && <WeakTopics documentId={documentId} />}
 
       {quizzes.length > 0 && (
         <ul className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">

@@ -62,3 +62,21 @@ it('refetches each time it is shown', async () => {
   renderWithProviders(<Dashboard />, { queryClient: first.queryClient })
   await waitFor(() => expect(getDashboard).toHaveBeenCalledTimes(2))
 })
+
+it('leads to the cards that are due today', async () => {
+  const { overview, recentActivity } = response
+  getDashboard.mockResolvedValue({
+    recentActivity,
+    overview: {
+      ...overview,
+      totalFlashcards: 9,
+      dueFlashcards: 4,
+      studyStreak: 1,
+    },
+  })
+  renderWithProviders(<Dashboard />)
+  await screen.findByText('4 cards to review today')
+  expect(screen.getByText('1 day of study in a row')).toBeTruthy()
+  const link = screen.getByRole('link', { name: 'Start review' })
+  expect(link.getAttribute('href')).toBe('/review')
+})

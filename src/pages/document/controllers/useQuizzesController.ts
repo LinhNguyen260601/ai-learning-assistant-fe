@@ -63,6 +63,7 @@ const useQuizzesController = () => {
   }, [form.validateFields, generateQuizMutation, documentId])
 
   return {
+    documentId,
     form,
     quizzes,
     isLoading,

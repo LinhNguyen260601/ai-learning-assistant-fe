@@ -47,6 +47,18 @@ const QuizResults = () => {
       <p className="mt-2 text-item">
         {correct} of {total} correct
       </p>
+      {typeof quiz.previousScore === 'number' && (
+        <p className="mt-1 text-muted">Last time: {quiz.previousScore}%</p>
+      )}
+      <LinkButton
+        color="primary"
+        variant="outlined"
+        to="/quizzes/$id"
+        params={{ id }}
+        className="mt-4"
+      >
+        Take again
+      </LinkButton>
 
       <section className="mt-10">
         <h2 className="text-section">Your answers</h2>
