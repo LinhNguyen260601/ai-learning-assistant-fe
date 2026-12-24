@@ -8,7 +8,7 @@ const DocumentCardSkeleton = () => (
     </header>
     <div className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
       {[1, 2, 3].map((key) => (
-        <SkeletonBlock key={key} className="h-40" />
+        <SkeletonBlock key={key} className="h-48" />
       ))}
     </div>
   </main>

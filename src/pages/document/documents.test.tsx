@@ -82,3 +82,35 @@ it('counts flashcard sets, not single cards', async () => {
   renderWithProviders(<Documents />, route)
   expect(await screen.findByText('1 flashcard set')).toBeTruthy()
 })
+
+it('shows the first page of a document on its card', async () => {
+  getDocuments.mockResolvedValue({
+    documents: [makeDocument({ thumbnailUrl: 'https://cdn/biology.jpg' })],
+    count: 1,
+  })
+  const { container } = renderWithProviders(<Documents />, route)
+  await screen.findByText('Biology')
+  // The title says what the document is, so the picture has no name of its own
+  const cover = container.querySelector('img[alt=""]')
+  expect(cover?.getAttribute('src')).toBe('https://cdn/biology.jpg')
+})
+
+it('shows an icon when a document has no picture', async () => {
+  getDocuments.mockResolvedValue({ documents: [makeDocument()], count: 1 })
+  const { container } = renderWithProviders(<Documents />, route)
+  await screen.findByText('Biology')
+  expect(container.querySelector('li img')).toBeNull()
+  expect(container.querySelector('.lucide-file-text')).toBeTruthy()
+})
+
+it('shows an icon when the picture does not load', async () => {
+  getDocuments.mockResolvedValue({
+    documents: [makeDocument({ thumbnailUrl: 'https://cdn/gone.jpg' })],
+    count: 1,
+  })
+  const { container } = renderWithProviders(<Documents />, route)
+  await screen.findByText('Biology')
+  fireEvent.error(container.querySelector('li img')!)
+  expect(container.querySelector('li img')).toBeNull()
+  expect(container.querySelector('.lucide-file-text')).toBeTruthy()
+})
