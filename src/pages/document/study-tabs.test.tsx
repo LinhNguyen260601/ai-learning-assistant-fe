@@ -142,6 +142,42 @@ describe('quizzes tab', () => {
     )
   })
 
+  it.each([
+    [
+      'opens the flashcards it made',
+      'quiz',
+      { tab: 'flashcards', flashcardSetId: 's1' },
+    ],
+    [
+      'stays put when the student moved to another tab',
+      'chat',
+      { tab: 'chat' },
+    ],
+  ])('%s', async (_name, tab, expected) => {
+    getTopicResults.mockResolvedValue([
+      { topic: 'Osmosis', correct: 1, total: 4, accuracy: 25 },
+    ])
+    const generate = vi
+      .spyOn(aiService, 'generateFlashcards')
+      .mockResolvedValue(makeFlashcardSet())
+    const { router, queryClient } = renderWithProviders(<Quizzes />, {
+      ...route,
+      initialEntry: `/documents/d1?tab=${tab}`,
+    })
+    cacheDocuments(queryClient)
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Make flashcards' }),
+    )
+    await waitFor(() =>
+      expect(generate.mock.calls[0][0]).toEqual({
+        documentId: 'd1',
+        topics: ['Osmosis'],
+      }),
+    )
+    await expectDocumentsOutdated(queryClient)
+    await waitFor(() => expect(router.state.location.search).toEqual(expected))
+  })
+
   it('marks the documents list as old after deleting a quiz', async () => {
     vi.spyOn(quizService, 'deleteQuiz').mockResolvedValue(undefined as never)
     const { queryClient } = renderWithProviders(<Quizzes />, route)
