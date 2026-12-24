@@ -126,7 +126,8 @@ Mockups: https://stitch.withgoogle.com/projects/15354996354063173350 (the screen
 
 ### Documents
 
-- Cards show title, size, upload time, flashcard count and quiz count.
+- Cards show the document's cover, title, size, upload time, flashcard count and quiz count.
+- The cover is the PDF's first page, 88 by 116px, cropped from the top, with a silver border. Without a picture, or when it does not load, a pale teal tile of the same size shows the document icon.
 - Delete moves into an always-visible "More" menu, so it works by touch and keyboard. The confirmation stays.
 - The empty state includes an upload button.
 
