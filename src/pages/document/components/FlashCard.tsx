@@ -21,6 +21,7 @@ const FlashCard = () => {
     handleBackToSets,
     handleCardClick,
     handleFlip,
+    handleRate,
     isLoading,
     isError,
     refetch,
@@ -35,7 +36,7 @@ const FlashCard = () => {
         totalCards={totalCards}
         currentIndex={currentIndex}
         currentCard={currentCard}
-        selectedSet={selectedSet}
+        onRate={handleRate}
         onNext={handleNext}
         onFlip={handleFlip}
         onPrevious={handlePrevious}

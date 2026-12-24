@@ -9,6 +9,8 @@ export interface QuizResultsResponse {
     score: number
     totalQuestions: number
     completedAt: string
+    /** Score of the try before this one */
+    previousScore?: number | null
   }
   results: Array<{
     questionIndex: number

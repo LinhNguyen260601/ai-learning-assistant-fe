@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate, useParams, useSearch } from '@tanstack/react-router'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import type { FlashcardCard, FlashcardSetsResponse } from '@/types'
+import type { FlashcardCard, FlashcardSetsResponse, Rating } from '@/types'
 import { QUERY_KEY } from '@/constants'
 import { useToggle } from '@/hooks'
 import { aiService, flashcardsService } from '@/services'
@@ -88,7 +88,7 @@ const useFlashCardController = () => {
 
   const { mutate: reviewFlashcardMutation } = useMutation({
     mutationFn: flashcardsService.reviewFlashcard,
-    onSuccess: (_data, cardId) => {
+    onSuccess: (_data, { cardId }) => {
       // Updates the "reviewed" count without loading every set again
       queryClient.setQueryData<FlashcardSetsResponse>(
         [QUERY_KEY.FLASHCARD_SETS],
@@ -185,10 +185,7 @@ const useFlashCardController = () => {
 
   const handleFlip = useCallback(() => {
     toggle()
-    if (!isFlipped && currentCard?._id) {
-      reviewFlashcardMutation(currentCard._id)
-    }
-  }, [isFlipped, currentCard?._id, toggle, reviewFlashcardMutation])
+  }, [toggle])
 
   const handlePrevious = () => {
     if (currentIndex > 0) {
@@ -228,6 +225,14 @@ const useFlashCardController = () => {
     })
   }
 
+  const handleRate = (rating: Rating) => {
+    if (!currentCard) return
+    reviewFlashcardMutation({ cardId: currentCard._id, rating })
+
+    if (currentIndex < totalCards - 1) handleNext()
+    else handleBackToSets()
+  }
+
   const handleCardClick = (setId: string) => () => {
     setSelectedSetId(setId)
     setCurrentIndex(0)
@@ -245,6 +250,7 @@ const useFlashCardController = () => {
     currentCard,
     totalCards,
     handleFlip,
+    handleRate,
     handlePrevious,
     handleNext,
     handleToggleStar,

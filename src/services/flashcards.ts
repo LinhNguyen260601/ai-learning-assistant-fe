@@ -1,5 +1,10 @@
 import { message } from 'antd'
-import type { ApiReponse, FlashcardSetsResponse } from '@/types'
+import type {
+  ApiReponse,
+  DueCardsResponse,
+  FlashcardSetsResponse,
+  Rating,
+} from '@/types'
 import { apiCall } from '@/utils'
 
 const FlashcardsService = {
@@ -24,10 +29,26 @@ const FlashcardsService = {
     message.success(response.message)
   },
 
-  reviewFlashcard: async (cardId: string): Promise<void> => {
-    const response = await apiCall<undefined, ApiReponse<void>>({
+  getDueCards: async (): Promise<DueCardsResponse> => {
+    const response = await apiCall<undefined, ApiReponse<DueCardsResponse>>({
+      url: '/flashcards/due',
+      method: 'GET',
+    })
+    if (!response?.success) throw new Error(response?.message)
+    return response.data
+  },
+
+  reviewFlashcard: async ({
+    cardId,
+    rating,
+  }: {
+    cardId: string
+    rating: Rating
+  }): Promise<void> => {
+    const response = await apiCall<{ rating: Rating }, ApiReponse<void>>({
       url: `/flashcards/${cardId}/review`,
       method: 'POST',
+      data: { rating },
     })
     if (!response?.success) throw new Error(response?.message)
   },

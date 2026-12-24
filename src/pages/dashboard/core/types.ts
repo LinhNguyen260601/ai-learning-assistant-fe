@@ -7,6 +7,7 @@ export interface DashboardResponse {
     totalFlashcards: number
     reviewedFlashcards: number
     starredFlashcards: number
+    dueFlashcards: number
     totalQuizzes: number
     completedQuizzes: number
     averageScore: number

@@ -8,6 +8,9 @@ import type {
 import type { ApiReponse, FlashcardSet } from '@/types'
 import { apiCall } from '@/utils'
 
+// Reading a whole document takes longer than other requests may
+const config = { timeout: 120_000 }
+
 const AIService = {
   getChatHistory: async (
     documentId: string,
@@ -34,6 +37,7 @@ const AIService = {
     >({
       url: '/ai/chat',
       method: 'POST',
+      config,
       data: payload,
     })
     if (!response?.success) throw new Error(response?.message)
@@ -49,6 +53,7 @@ const AIService = {
     >({
       url: '/ai/generate-summary',
       method: 'POST',
+      config,
       data: payload,
     })
     if (!response?.success) throw new Error(response?.message)
@@ -59,15 +64,17 @@ const AIService = {
   generateFlashcards: async (payload: {
     documentId: string
     count?: number
+    topics?: Array<string>
   }): Promise<FlashcardSet> => {
-    const { documentId, count = 10 } = payload
+    const { documentId, count = 10, topics } = payload
     const response = await apiCall<
-      { documentId: string; count: number },
+      { documentId: string; count: number; topics?: Array<string> },
       ApiReponse<FlashcardSet>
     >({
       url: '/ai/generate-flashcards',
       method: 'POST',
-      data: { documentId, count },
+      config,
+      data: { documentId, count, topics },
     })
     if (!response?.success) throw new Error(response?.message)
     message.success(response.message)
@@ -78,15 +85,14 @@ const AIService = {
     documentId: string
     numQuestions?: number
     title: string
+    topics?: Array<string>
   }): Promise<void> => {
-    const { documentId, numQuestions = 5, title } = payload
-    const response = await apiCall<
-      { documentId: string; numQuestions: number; title: string },
-      ApiReponse<FlashcardSet>
-    >({
+    const { documentId, numQuestions = 5, title, topics } = payload
+    const response = await apiCall<typeof payload, ApiReponse<FlashcardSet>>({
       url: '/ai/generate-quiz',
       method: 'POST',
-      data: { documentId, numQuestions, title },
+      config,
+      data: { documentId, numQuestions, title, topics },
     })
     if (!response?.success) throw new Error(response?.message)
     message.success(response.message)
@@ -102,6 +108,7 @@ const AIService = {
     >({
       url: '/ai/explain-concept',
       method: 'POST',
+      config,
       data: payload,
     })
     if (!response?.success) throw new Error(response?.message)

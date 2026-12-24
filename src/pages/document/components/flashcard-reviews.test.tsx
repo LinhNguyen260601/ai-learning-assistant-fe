@@ -9,6 +9,7 @@ const handlers = {
   onNext: vi.fn(),
   onPrevious: vi.fn(),
   onBackToSets: vi.fn(),
+  onRate: vi.fn(),
   onToggleStar: vi.fn((event: React.MouseEvent) => event.stopPropagation()),
 }
 
@@ -19,7 +20,6 @@ const reviews = (currentIndex: number, isFlipped: boolean) => (
     currentIndex={currentIndex}
     totalCards={set.cards.length}
     currentCard={set.cards[currentIndex]}
-    selectedSet={set}
   />
 )
 
@@ -55,6 +55,14 @@ it('ignores keys pressed outside the card', () => {
 it('flips once when the button on the card is clicked', () => {
   fireEvent.click(screen.getByRole('button', { name: 'Show answer' }))
   expect(handlers.onFlip).toHaveBeenCalledTimes(1)
+})
+
+it('rates with the number keys, only once the answer is shown', () => {
+  fireEvent.keyDown(getCard(), { key: '3' })
+  expect(handlers.onRate).not.toHaveBeenCalled()
+  rerender(reviews(1, true))
+  fireEvent.keyDown(getCard(), { key: '3' })
+  expect(handlers.onRate).toHaveBeenCalledWith('good')
 })
 
 it('stars without flipping', () => {
