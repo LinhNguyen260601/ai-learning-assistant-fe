@@ -345,3 +345,40 @@ it('keeps the edited text when another answer arrives', async () => {
   await screen.findByText('Third answer')
   expect(getField(dialog, 'Question').value).toBe('Edited')
 })
+
+it('still shows a set generated elsewhere when the reload was cut short', async () => {
+  const { queryClient } = openChat()
+  // The list from before a set was generated in the Flashcards tab
+  queryClient.setQueryData(['flashcard-sets'], respondWith(older))
+  await queryClient.invalidateQueries({ queryKey: ['flashcard-sets'] })
+  getSets.mockReturnValueOnce(new Promise(() => {}))
+  addCard.mockResolvedValue(older)
+  const dialog = await openDialog()
+  await waitForSets(dialog)
+  press(dialog, 'Save card')
+  await expectClosed()
+
+  await waitFor(() =>
+    expect(queryClient.getQueryData(['flashcard-sets'])).toEqual(
+      respondWith(older, newer),
+    ),
+  )
+  expect(getSets).toHaveBeenCalledTimes(2)
+})
+
+it('does not create a set while an old, empty list is reloading', async () => {
+  let finish = () => {}
+  const { queryClient } = openChat()
+  queryClient.setQueryData(['flashcard-sets'], respondWith())
+  await queryClient.invalidateQueries({ queryKey: ['flashcard-sets'] })
+  getSets.mockReturnValueOnce(
+    new Promise((resolve) => {
+      finish = () => resolve(respondWith(newer))
+    }),
+  )
+  const dialog = await openDialog()
+  expect(getButton(dialog, 'Save card').disabled).toBe(true)
+  act(() => finish())
+  expect(await within(dialog).findByText(NEWER_LABEL)).toBeTruthy()
+  expect(getButton(dialog, 'Save card').disabled).toBe(false)
+})

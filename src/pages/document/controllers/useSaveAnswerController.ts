@@ -31,7 +31,7 @@ const useSaveAnswerController = () => {
 
   const {
     data,
-    isPending: isLoadingSets,
+    isPending,
     // Only when there is nothing to show; a failed refetch keeps the old list
     isLoadingError: isSetsError,
     isFetching: isFetchingSets,
@@ -44,8 +44,11 @@ const useSaveAnswerController = () => {
 
   const sets = getDocumentSets(data?.flashcardSets ?? [], documentId)
   const targetSetId = getTargetSetId(sets, chosenSetId)
+  const hasSets = sets.length > 0
+  // An old list may miss the first set, for example one generated just now
+  const isLoadingSets = isPending || (!hasSets && isFetchingSets)
   // Without the list, a card could end up in a new set nobody asked for
-  const canSave = !!data
+  const canSave = !!data && !isLoadingSets
 
   const { mutate: saveCard, isPending: isSaving } = useMutation({
     mutationFn: async ({
@@ -95,7 +98,7 @@ const useSaveAnswerController = () => {
     initialCard,
     isSaving,
     canSave,
-    hasSets: sets.length > 0,
+    hasSets,
     setOptions: getSetOptions(sets),
     targetSetId,
     isLoadingSets,
