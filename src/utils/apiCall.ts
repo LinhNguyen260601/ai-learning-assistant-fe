@@ -8,6 +8,9 @@ import axiosInstance, {
   SESSION_EXPIRED,
 } from '@/integrations/axios/axios-instance'
 
+/** An answer that failed after it had started. Its message is for the user. */
+export class StreamError extends Error {}
+
 /**
  * Extracts a  error message from an AxiosError.
  *
@@ -26,7 +29,22 @@ const getErrorMessage = (error: unknown) => {
 
     return error.message
   }
+  if (error instanceof StreamError) return error.message
 }
+
+export const showApiError = (error: unknown) => {
+  // An ended session already shows its own message.
+  if (error instanceof AxiosError && SESSION_EXPIRED in error) return
+  message.open({
+    type: 'error',
+    content: getErrorMessage(error),
+    duration: 4,
+  })
+}
+
+/** True when the API says that what was asked for does not exist */
+export const isNotFoundError = (error: unknown) =>
+  error instanceof AxiosError && error.response?.status === 404
 
 /**
  * Makes an API call using Axios with various HTTP methods.
@@ -68,16 +86,7 @@ export const apiCall = async <TRequest = any, TResponse = any>({
     const response = await request()
     return response.data
   } catch (error) {
-    console.log(isShowError)
-    // An ended session already shows its own message.
-    const isSessionExpired =
-      error instanceof AxiosError && SESSION_EXPIRED in error
-    if (isShowError && !isSessionExpired)
-      message.open({
-        type: 'error',
-        content: getErrorMessage(error),
-        duration: 4,
-      })
+    if (isShowError) showApiError(error)
     throw error
   }
 }

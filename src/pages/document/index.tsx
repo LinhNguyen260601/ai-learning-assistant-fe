@@ -9,6 +9,7 @@ import { useToggle } from '@/hooks'
 import {
   DocumentCard,
   DocumentCardSkeleton,
+  ReadyAnnouncer,
   UploadDocumentModal,
 } from '@/pages/document/components'
 import { getStatusPollInterval } from '@/pages/document/core'
@@ -43,6 +44,7 @@ const Documents = () => {
         <h1 className="text-page-title">Documents</h1>
         {uploadButton}
       </header>
+      <ReadyAnnouncer documents={data?.documents ?? []} />
 
       {!data && (
         <StateMessage

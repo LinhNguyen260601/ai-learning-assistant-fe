@@ -1,4 +1,5 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { AxiosError } from 'axios'
 import { beforeAll, beforeEach, expect, it, vi } from 'vitest'
 import { getActiveTab } from '@/pages/document/core'
 import DocumentDetails from '@/pages/document/document-details'
@@ -79,6 +80,7 @@ it('opens the chat by itself when the PDF is ready', async () => {
   expect(screen.queryByRole('textbox')).toBeNull()
   await screen.findByRole('textbox', undefined, { timeout: 15_000 })
   expect(screen.queryByText('Still reading this PDF')).toBeNull()
+  expect(screen.getByText('Biology is ready')).toBeTruthy()
 }, 20_000)
 
 it('lets the student read while the PDF is processing', async () => {
@@ -101,6 +103,24 @@ it('keeps the document on the page when a status check fails', async () => {
   expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Biology')
 }, 20_000)
 
+it('says so when the document is deleted while it is processing', async () => {
+  getDocument.mockResolvedValueOnce(processing).mockRejectedValue(
+    new AxiosError('gone', undefined, undefined, undefined, {
+      status: 404,
+    } as never),
+  )
+  openTab('chat')
+  await screen.findByRole('heading', { name: 'Still reading this PDF' })
+  await screen.findByRole(
+    'heading',
+    { name: 'This document did not load' },
+    { timeout: 15_000 },
+  )
+  // Longer than the time between two checks
+  await new Promise((resolve) => setTimeout(resolve, 3500))
+  expect(getDocument).toHaveBeenCalledTimes(2)
+}, 20_000)
+
 it('reads a PDF again from a closed tab', async () => {
   getDocument
     .mockResolvedValueOnce(
@@ -113,8 +133,12 @@ it('reads a PDF again from a closed tab', async () => {
   retryDocument.mockResolvedValue(undefined)
   openTab('quiz')
   await screen.findByRole('heading', { name: 'This PDF could not be read' })
-  fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
+  const button = screen.getByRole('button', { name: 'Try again' })
+  button.focus()
+  fireEvent.click(button)
   await screen.findByRole('heading', { name: 'Still reading this PDF' })
+  // The button is gone, so a keyboard user must land somewhere in the tab
+  expect(document.activeElement).toBe(screen.getByRole('tabpanel'))
   expect(retryDocument.mock.calls[0][0]).toBe('d1')
 })
 
