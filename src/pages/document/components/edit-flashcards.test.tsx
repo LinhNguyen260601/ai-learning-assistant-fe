@@ -133,6 +133,13 @@ it('opens each card with its own text', async () => {
   expect(getText(dialog, 'Answer')).toBe('Answer 2')
 })
 
+it('starts typing in the question', async () => {
+  await openList()
+  await click('Edit card 1')
+  const question = within(await getDialog()).getByLabelText('Question')
+  await waitFor(() => expect(document.activeElement).toBe(question))
+})
+
 it('saves an edited card', async () => {
   const set = makeFlashcardSet()
   updateCard.mockResolvedValue(

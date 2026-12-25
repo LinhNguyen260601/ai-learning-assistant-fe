@@ -1,5 +1,6 @@
 import { Form, Input, Modal, Radio } from 'antd'
-import { useId } from 'react'
+import { useId, useRef } from 'react'
+import type { TextAreaRef } from 'antd/es/input/TextArea'
 import type { FlashcardCard, FlashcardInput } from '@/types'
 import {
   ANSWER_MAX,
@@ -29,6 +30,7 @@ const FlashcardFormModal = ({
   afterClose,
 }: FlashcardFormModalProps) => {
   const formId = useId()
+  const questionRef = useRef<TextAreaRef>(null)
 
   return (
     <Modal
@@ -42,6 +44,10 @@ const FlashcardFormModal = ({
       confirmLoading={isSaving}
       cancelButtonProps={{ disabled: isSaving }}
       onCancel={onCancel}
+      // The dialog takes the focus when it opens, so autoFocus does not work
+      afterOpenChange={(isOpen) => {
+        if (isOpen) questionRef.current?.focus()
+      }}
       afterClose={afterClose}
     >
       <Form<FlashcardInput>
@@ -53,7 +59,7 @@ const FlashcardFormModal = ({
       >
         <Form.Item label="Question" name="question" rules={QUESTION_RULES}>
           <Input.TextArea
-            autoFocus
+            ref={questionRef}
             autoSize={{ minRows: 2, maxRows: 4 }}
             count={{ show: true, max: QUESTION_MAX }}
           />
