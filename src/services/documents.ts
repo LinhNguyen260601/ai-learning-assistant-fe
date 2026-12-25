@@ -28,6 +28,13 @@ const DocumentsService = {
     if (!response?.success) throw new Error(response?.message)
     message.success(response.message)
   },
+  retryDocument: async (documentId: string): Promise<void> => {
+    const response = await apiCall<undefined, ApiReponse<void>>({
+      url: `/documents/${documentId}/retry`,
+      method: 'POST',
+    })
+    if (!response?.success) throw new Error(response?.message)
+  },
   uploadDocument: async (payload: {
     title: string
     file: File

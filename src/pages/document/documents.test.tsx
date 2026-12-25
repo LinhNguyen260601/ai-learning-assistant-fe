@@ -4,9 +4,12 @@ import Documents from '@/pages/document'
 import { documentsService } from '@/services'
 import { makeDocument } from '@/test/fixtures'
 import { renderWithProviders } from '@/test/render'
+import { DocumentStatus } from '@/types'
 
 const getDocuments = vi.spyOn(documentsService, 'getDocuments')
 const deleteDocument = vi.spyOn(documentsService, 'deleteDocument')
+
+const retryDocument = vi.spyOn(documentsService, 'retryDocument')
 
 const route = {
   path: '/_authenticated/documents',
@@ -113,4 +116,44 @@ it('shows an icon when the picture does not load', async () => {
   fireEvent.error(container.querySelector('li img')!)
   expect(container.querySelector('li img')).toBeNull()
   expect(container.querySelector('.lucide-file-text')).toBeTruthy()
+})
+
+const listOf = (overrides: Parameters<typeof makeDocument>[0]) => ({
+  documents: [makeDocument(overrides)],
+  count: 1,
+})
+
+it('shows that a PDF is processing, then its counts when it is ready', async () => {
+  getDocuments
+    .mockResolvedValueOnce(listOf({ status: DocumentStatus.PROCESSING }))
+    .mockResolvedValue(listOf({}))
+  renderWithProviders(<Documents />, route)
+  expect(await screen.findByText('Processing')).toBeTruthy()
+  expect(screen.queryByRole('button', { name: /Try again/ })).toBeNull()
+  expect(screen.queryByText('2 flashcard sets')).toBeNull()
+  await screen.findByText('2 flashcard sets', undefined, { timeout: 5000 })
+  expect(screen.queryByText('Processing')).toBeNull()
+}, 10_000)
+
+it('reads a PDF again after a failure', async () => {
+  getDocuments
+    .mockResolvedValueOnce(
+      listOf({ status: DocumentStatus.FAILED, failureReason: 'unreadable' }),
+    )
+    .mockResolvedValue(listOf({ status: DocumentStatus.PROCESSING }))
+  retryDocument.mockResolvedValue(undefined)
+  renderWithProviders(<Documents />, route)
+  await screen.findByText('Could not read this PDF')
+  fireEvent.click(screen.getByRole('button', { name: 'Try again: Biology' }))
+  expect(await screen.findByText('Processing')).toBeTruthy()
+  expect(retryDocument.mock.calls[0][0]).toBe('d1')
+})
+
+it('does not offer a retry for a PDF without text', async () => {
+  getDocuments.mockResolvedValue(
+    listOf({ status: DocumentStatus.FAILED, failureReason: 'no_text' }),
+  )
+  renderWithProviders(<Documents />, route)
+  expect(await screen.findByText('No readable text')).toBeTruthy()
+  expect(screen.queryByRole('button', { name: /Try again/ })).toBeNull()
 })

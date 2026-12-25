@@ -7,6 +7,16 @@ export type DocumentTab =
   | 'flashcards'
   | 'quiz'
 
+/** Why the study tools are closed for a document */
+export interface StatusNotice {
+  /** Short text for the document's card */
+  label: string
+  title: string
+  description: string
+  isProcessing: boolean
+  canRetry: boolean
+}
+
 export type MessageRole = 'user' | 'assistant'
 
 export interface DocumentsResponse {
