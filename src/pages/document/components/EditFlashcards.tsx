@@ -1,6 +1,6 @@
 import { Button, Modal } from 'antd'
 import { ArrowLeft, Pencil, Plus, Trash2 } from 'lucide-react'
-import { useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import type { FlashcardCard, FlashcardSet } from '@/types'
 import { StateMessage } from '@/components'
 import Markdown from '@/components/Markdown'
@@ -70,13 +70,21 @@ const EditFlashcards = ({ flashcardSet, onBack }: EditFlashcardsProps) => {
     handleDeleteConfirm,
     handleDeleteCancel,
   } = useEditFlashcardsController(flashcardSet._id)
+  const sectionRef = useRef<HTMLElement>(null)
   const headingRef = useRef<HTMLHeadingElement>(null)
   const { cards } = flashcardSet
 
-  // The button that opened the dialog can be gone, for example with its card
+  // The dialog gives the focus back to the button that opened it. When that
+  // button is gone, for example with its card, the focus would be lost
   const keepFocus = () => {
-    if (document.activeElement === document.body) headingRef.current?.focus()
+    if (!sectionRef.current?.contains(document.activeElement))
+      headingRef.current?.focus()
   }
+
+  // The card can also leave the list after the dialog has closed
+  useEffect(() => {
+    if (document.activeElement === document.body) headingRef.current?.focus()
+  }, [cards.length])
 
   const addButton = (
     <Button type="primary" icon={<Plus size={18} />} onClick={openAdd}>
@@ -85,7 +93,7 @@ const EditFlashcards = ({ flashcardSet, onBack }: EditFlashcardsProps) => {
   )
 
   return (
-    <section className="mx-auto max-w-3xl p-4 sm:p-8">
+    <section ref={sectionRef} className="mx-auto max-w-3xl p-4 sm:p-8">
       <Button
         type="text"
         icon={<ArrowLeft size={18} />}

@@ -187,6 +187,24 @@ it('asks before deleting, and can delete the last card', async () => {
   expect(screen.getByRole('button', { name: 'Add card' })).toBeTruthy()
 })
 
+it('moves the focus to the heading when the deleted card had it', async () => {
+  const set = makeFlashcardSet()
+  deleteCard.mockResolvedValue(withCards(set.cards.slice(0, 2)))
+  await openList(set)
+  const opener = await screen.findByRole('button', { name: 'Delete card 3' })
+  opener.focus()
+  fireEvent.click(opener)
+  const dialog = await getDialog()
+  within(dialog).getByRole('button', { name: 'Delete' }).focus()
+  press(dialog, 'Delete')
+
+  await expectClosed()
+  expect(screen.getByText('2 cards')).toBeTruthy()
+  expect(document.activeElement).toBe(
+    screen.getByRole('heading', { name: 'Edit cards' }),
+  )
+})
+
 it('goes back to the sets after filling an empty set opened by a link', async () => {
   addCard.mockResolvedValue(makeFlashcardSet(1))
   openTab(makeFlashcardSet(0), '?tab=flashcards&flashcardSetId=s1')
