@@ -9,3 +9,5 @@ export { default as useFlashcardSetCardController } from './useFlashcardSetCardC
 export { default as useQuizController } from './useQuizController'
 export { default as useQuizzesController } from './useQuizzesController'
 export { default as useWeakTopicsController } from './useWeakTopicsController'
+export { default as useFlashcardEditor } from './useFlashcardEditor'
+export { default as useEditFlashcardsController } from './useEditFlashcardsController'

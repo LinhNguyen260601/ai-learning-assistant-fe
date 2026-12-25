@@ -1,6 +1,7 @@
 import { Button } from 'antd'
 import { Plus } from 'lucide-react'
 import { StateMessage } from '@/components'
+import EditFlashcards from '@/pages/document/components/EditFlashcards'
 import FlashCardLoading from '@/pages/document/components/FlashCardLoading'
 import FlashCardReviews from '@/pages/document/components/FlashCardReviews'
 import FlashcardSetCard from '@/pages/document/components/FlashcardSetCard'
@@ -14,12 +15,15 @@ const FlashCard = () => {
     currentCard,
     totalCards,
     selectedSet,
+    editingSet,
     flashcardSets,
     handleNext,
     handlePrevious,
     handleToggleStar,
     handleBackToSets,
     handleCardClick,
+    handleEditClick,
+    handleEditDone,
     handleFlip,
     handleRate,
     isLoading,
@@ -28,6 +32,9 @@ const FlashCard = () => {
     handleGenerateFlashcards,
     isGeneratingFlashcards,
   } = useFlashCardController()
+
+  if (editingSet)
+    return <EditFlashcards flashcardSet={editingSet} onBack={handleEditDone} />
 
   if (selectedSetId && selectedSet && currentCard) {
     return (
@@ -90,6 +97,7 @@ const FlashCard = () => {
               key={flashcardSet._id}
               flashcardSet={flashcardSet}
               onCardClick={handleCardClick}
+              onEditClick={handleEditClick}
             />
           ))}
         </ul>

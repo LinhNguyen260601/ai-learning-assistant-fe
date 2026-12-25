@@ -46,6 +46,7 @@ export const theme: ThemeConfig = {
       itemColor: tokens.muted,
       itemHoverColor: tokens.ink,
     },
+    Radio: { buttonCheckedBg: tokens.primarySoft },
     Form: { labelColor: tokens.ink },
   },
 }

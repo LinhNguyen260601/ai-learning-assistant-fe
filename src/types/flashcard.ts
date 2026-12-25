@@ -10,6 +10,12 @@ export interface FlashcardCard {
   isStarred: boolean
 }
 
+/** What a user can write on a card */
+export type FlashcardInput = Pick<
+  FlashcardCard,
+  'question' | 'answer' | 'difficulty'
+>
+
 export interface FlashcardSet {
   _id: string
   userId: string

@@ -11,6 +11,7 @@ const useFlashCardController = () => {
 
   const [currentIndex, setCurrentIndex] = useState(0)
   const [selectedSetId, setSelectedSetId] = useState<string | null>(null)
+  const [editingSetId, setEditingSetId] = useState<string | null>(null)
 
   const isManualNavigationRef = useRef(false)
   const previousFlashcardSetIdRef = useRef<string | undefined>(undefined)
@@ -179,6 +180,10 @@ const useFlashCardController = () => {
     )
   }, [documentFlashcardSets, selectedSetId])
 
+  const editingSet = documentFlashcardSets.find(
+    (set) => set._id === editingSetId,
+  )
+
   const currentCard: FlashcardCard | undefined =
     selectedSet?.cards[currentIndex]
   const totalCards = selectedSet?.cards.length || 0
@@ -239,6 +244,15 @@ const useFlashCardController = () => {
     close()
   }
 
+  const handleEditClick = (setId: string) => () => {
+    // A link can select an empty set, which would open for studying as soon as
+    // it has a card
+    if (selectedSetId) handleBackToSets()
+    setEditingSetId(setId)
+  }
+
+  const handleEditDone = () => setEditingSetId(null)
+
   const handleGenerateFlashcards = useCallback(() => {
     generateFlashcardsMutation({ documentId })
   }, [generateFlashcardsMutation, documentId])
@@ -256,11 +270,14 @@ const useFlashCardController = () => {
     handleToggleStar,
     handleBackToSets,
     handleCardClick,
+    handleEditClick,
+    handleEditDone,
     isLoading,
     isError,
     refetch,
     flashcardSets: documentFlashcardSets,
     selectedSet,
+    editingSet,
     handleGenerateFlashcards,
     isGeneratingFlashcards,
   }

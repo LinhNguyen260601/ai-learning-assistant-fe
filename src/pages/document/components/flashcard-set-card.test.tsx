@@ -13,6 +13,7 @@ it('opens a set for studying, but not from its delete menu', async () => {
       <FlashcardSetCard
         flashcardSet={makeFlashcardSet()}
         onCardClick={() => open}
+        onEditClick={() => vi.fn()}
       />
     </ul>,
   )
@@ -32,6 +33,7 @@ it('shows how many cards were reviewed', async () => {
     <FlashcardSetCard
       flashcardSet={makeFlashcardSet()}
       onCardClick={() => vi.fn()}
+      onEditClick={() => vi.fn()}
     />,
   )
   expect(await screen.findByText('1 of 3 reviewed')).toBeTruthy()
