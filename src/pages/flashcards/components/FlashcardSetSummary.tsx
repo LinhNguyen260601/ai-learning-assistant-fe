@@ -3,7 +3,7 @@ import { BookOpen } from 'lucide-react'
 import type { ReactNode } from 'react'
 import type { FlashcardSet } from '@/types'
 import { getReviewCountAndPercentage } from '@/pages/flashcards/core'
-import { formatDate } from '@/utils/format'
+import { formatCount, formatDate } from '@/utils/format'
 
 interface FlashcardSetSummaryProps {
   flashcardSet: FlashcardSet
@@ -37,7 +37,7 @@ const FlashcardSetSummary = ({
         </span>
         <div className="min-w-0 flex-1">
           <Heading className="text-item">
-            {cards.length} {cards.length === 1 ? 'flashcard' : 'flashcards'}
+            {formatCount(cards.length, 'flashcard')}
           </Heading>
           <p className="text-small text-muted">Created {createdDate}</p>
         </div>

@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react'
 import type { ReactNode } from 'react'
 import type { FlashcardCard, Rating } from '@/types'
 import Markdown from '@/components/Markdown'
+import { DIFFICULTY_LABEL } from '@/constants'
 import { cn } from '@/utils'
 
 const RATINGS: Array<{ value: Rating; label: string }> = [
@@ -12,8 +13,6 @@ const RATINGS: Array<{ value: Rating; label: string }> = [
   { value: 'good', label: 'Good' },
   { value: 'easy', label: 'Easy' },
 ]
-
-const DIFFICULTY_LABEL = { easy: 'Easy', medium: 'Medium', hard: 'Hard' }
 
 interface CardSideProps {
   side: 'front' | 'back'
@@ -104,6 +103,8 @@ const StudyCard = ({
   // The button just used may be hidden or disabled now. Focus on the card keeps
   // the keyboard working
   useEffect(() => {
+    // The card can change behind an open dialog, which keeps the focus
+    if (document.activeElement?.closest('[role="dialog"]')) return
     cardRef.current?.focus({ preventScroll: true })
   }, [card._id, isFlipped])
 

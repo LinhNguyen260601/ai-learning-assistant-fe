@@ -10,6 +10,7 @@ const handlers = {
   onPrevious: vi.fn(),
   onBackToSets: vi.fn(),
   onRate: vi.fn(),
+  onEdit: vi.fn(),
   onToggleStar: vi.fn((event: React.MouseEvent) => event.stopPropagation()),
 }
 
@@ -68,6 +69,12 @@ it('rates with the number keys, only once the answer is shown', () => {
 it('stars without flipping', () => {
   fireEvent.click(screen.getAllByRole('button', { name: 'Star card' })[0])
   expect(handlers.onToggleStar).toHaveBeenCalledTimes(1)
+  expect(handlers.onFlip).not.toHaveBeenCalled()
+})
+
+it('edits without flipping', () => {
+  fireEvent.click(screen.getByRole('button', { name: 'Edit card' }))
+  expect(handlers.onEdit).toHaveBeenCalledTimes(1)
   expect(handlers.onFlip).not.toHaveBeenCalled()
 })
 

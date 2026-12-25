@@ -11,6 +11,7 @@ const useFlashCardController = () => {
 
   const [currentIndex, setCurrentIndex] = useState(0)
   const [selectedSetId, setSelectedSetId] = useState<string | null>(null)
+  const [editingSetId, setEditingSetId] = useState<string | null>(null)
 
   const isManualNavigationRef = useRef(false)
   const previousFlashcardSetIdRef = useRef<string | undefined>(undefined)
@@ -146,6 +147,13 @@ const useFlashCardController = () => {
     const previousFlashcardSetId = previousFlashcardSetIdRef.current
     previousFlashcardSetIdRef.current = flashcardSetIdFromSearch
 
+    // A link to a set, for example a new practice set, ends the editing
+    if (
+      flashcardSetIdFromSearch &&
+      flashcardSetIdFromSearch !== previousFlashcardSetId
+    )
+      setEditingSetId(null)
+
     // Only auto-select if:
     // 1. flashcardSetIdFromSearch exists in URL
     // 2. selectedSetId is null OR different from flashcardSetIdFromSearch
@@ -178,6 +186,10 @@ const useFlashCardController = () => {
       documentFlashcardSets.find((set) => set._id === selectedSetId) || null
     )
   }, [documentFlashcardSets, selectedSetId])
+
+  const editingSet = documentFlashcardSets.find(
+    (set) => set._id === editingSetId,
+  )
 
   const currentCard: FlashcardCard | undefined =
     selectedSet?.cards[currentIndex]
@@ -239,6 +251,15 @@ const useFlashCardController = () => {
     close()
   }
 
+  const handleEditClick = (setId: string) => () => {
+    // A link can select an empty set, which would open for studying as soon as
+    // it has a card
+    if (selectedSetId) handleBackToSets()
+    setEditingSetId(setId)
+  }
+
+  const handleEditDone = () => setEditingSetId(null)
+
   const handleGenerateFlashcards = useCallback(() => {
     generateFlashcardsMutation({ documentId })
   }, [generateFlashcardsMutation, documentId])
@@ -256,11 +277,14 @@ const useFlashCardController = () => {
     handleToggleStar,
     handleBackToSets,
     handleCardClick,
+    handleEditClick,
+    handleEditDone,
     isLoading,
     isError,
     refetch,
     flashcardSets: documentFlashcardSets,
     selectedSet,
+    editingSet,
     handleGenerateFlashcards,
     isGeneratingFlashcards,
   }

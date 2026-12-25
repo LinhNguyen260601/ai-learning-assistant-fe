@@ -1,5 +1,5 @@
 import { Button } from 'antd'
-import { ArrowLeft, ChevronLeft, ChevronRight } from 'lucide-react'
+import { ArrowLeft, ChevronLeft, ChevronRight, Pencil } from 'lucide-react'
 import type { FlashcardCard, Rating } from '@/types'
 import StudyCard from '@/components/StudyCard'
 
@@ -13,6 +13,7 @@ interface FlashCardReviewsProps {
   onPrevious: () => void
   onBackToSets: () => void
   onRate: (rating: Rating) => void
+  onEdit: () => void
   onToggleStar: (event: React.MouseEvent) => void
 }
 
@@ -26,18 +27,19 @@ const FlashCardReviews = ({
   onPrevious,
   onBackToSets,
   onRate,
+  onEdit,
   onToggleStar,
 }: FlashCardReviewsProps) => (
   <section className="mx-auto flex max-w-3xl flex-col p-4 sm:p-8">
     <h2 className="sr-only">Study flashcards</h2>
-    <Button
-      type="text"
-      icon={<ArrowLeft size={18} />}
-      className="-ml-3 self-start"
-      onClick={onBackToSets}
-    >
-      All sets
-    </Button>
+    <div className="-mx-3 flex justify-between gap-3">
+      <Button type="text" icon={<ArrowLeft size={18} />} onClick={onBackToSets}>
+        All sets
+      </Button>
+      <Button type="text" icon={<Pencil size={18} />} onClick={onEdit}>
+        Edit card
+      </Button>
+    </div>
 
     <StudyCard
       card={currentCard}

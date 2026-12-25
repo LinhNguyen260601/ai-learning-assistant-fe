@@ -78,3 +78,7 @@ export const formatRelativeTime = (date: Date | null): string => {
   const diffInYears = Math.floor(diffInMonths / 12)
   return `${diffInYears} ${diffInYears === 1 ? 'year' : 'years'} ago`
 }
+
+/** Says how many there are, e.g. "1 card" or "3 cards" */
+export const formatCount = (count: number, noun: string): string =>
+  `${count} ${noun}${count === 1 ? '' : 's'}`

@@ -2,6 +2,8 @@ import { message } from 'antd'
 import type {
   ApiReponse,
   DueCardsResponse,
+  FlashcardInput,
+  FlashcardSet,
   FlashcardSetsResponse,
   Rating,
 } from '@/types'
@@ -59,6 +61,58 @@ const FlashcardsService = {
       method: 'PUT',
     })
     if (!response?.success) throw new Error(response?.message)
+  },
+
+  addCard: async ({
+    setId,
+    card,
+  }: {
+    setId: string
+    card: FlashcardInput
+  }): Promise<FlashcardSet> => {
+    const response = await apiCall<FlashcardInput, ApiReponse<FlashcardSet>>({
+      url: `/flashcards/${setId}/cards`,
+      method: 'POST',
+      data: card,
+    })
+    if (!response?.success) throw new Error(response?.message)
+    message.success(response.message)
+    return response.data
+  },
+
+  updateCard: async ({
+    setId,
+    cardId,
+    card,
+  }: {
+    setId: string
+    cardId: string
+    card: FlashcardInput
+  }): Promise<FlashcardSet> => {
+    const response = await apiCall<FlashcardInput, ApiReponse<FlashcardSet>>({
+      url: `/flashcards/${setId}/cards/${cardId}`,
+      method: 'PUT',
+      data: card,
+    })
+    if (!response?.success) throw new Error(response?.message)
+    message.success(response.message)
+    return response.data
+  },
+
+  deleteCard: async ({
+    setId,
+    cardId,
+  }: {
+    setId: string
+    cardId: string
+  }): Promise<FlashcardSet> => {
+    const response = await apiCall<undefined, ApiReponse<FlashcardSet>>({
+      url: `/flashcards/${setId}/cards/${cardId}`,
+      method: 'DELETE',
+    })
+    if (!response?.success) throw new Error(response?.message)
+    message.success(response.message)
+    return response.data
   },
 }
 
