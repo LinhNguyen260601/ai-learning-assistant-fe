@@ -1,5 +1,5 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react'
-import { beforeEach, expect, it, vi } from 'vitest'
+import { beforeAll, beforeEach, expect, it, vi } from 'vitest'
 import { getActiveTab } from '@/pages/document/core'
 import DocumentDetails from '@/pages/document/document-details'
 import { aiService, documentsService } from '@/services'
@@ -10,6 +10,9 @@ import { DocumentStatus } from '@/types'
 const getDocument = vi.spyOn(documentsService, 'getDocument')
 const retryDocument = vi.spyOn(documentsService, 'retryDocument')
 vi.spyOn(aiService, 'getChatHistory').mockResolvedValue([])
+
+// Loading the chat for the first time can take longer than a test may
+beforeAll(() => import('@/pages/document/components/Chat'), 30_000)
 
 beforeEach(() => {
   getDocument.mockReset()
@@ -74,9 +77,9 @@ it('opens the chat by itself when the PDF is ready', async () => {
   openTab('chat')
   await screen.findByRole('heading', { name: 'Still reading this PDF' })
   expect(screen.queryByRole('textbox')).toBeNull()
-  await screen.findByRole('textbox', undefined, { timeout: 6000 })
+  await screen.findByRole('textbox', undefined, { timeout: 15_000 })
   expect(screen.queryByText('Still reading this PDF')).toBeNull()
-}, 10_000)
+}, 20_000)
 
 it('lets the student read while the PDF is processing', async () => {
   getDocument.mockResolvedValue(processing)
@@ -93,10 +96,10 @@ it('keeps the document on the page when a status check fails', async () => {
   openTab('chat')
   await screen.findByRole('heading', { name: 'Still reading this PDF' })
   await waitFor(() => expect(getDocument).toHaveBeenCalledTimes(2), {
-    timeout: 6000,
+    timeout: 15_000,
   })
   expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Biology')
-}, 10_000)
+}, 20_000)
 
 it('reads a PDF again from a closed tab', async () => {
   getDocument

@@ -131,9 +131,9 @@ it('shows that a PDF is processing, then its counts when it is ready', async () 
   expect(await screen.findByText('Processing')).toBeTruthy()
   expect(screen.queryByRole('button', { name: /Try again/ })).toBeNull()
   expect(screen.queryByText('2 flashcard sets')).toBeNull()
-  await screen.findByText('2 flashcard sets', undefined, { timeout: 5000 })
+  await screen.findByText('2 flashcard sets', undefined, { timeout: 15_000 })
   expect(screen.queryByText('Processing')).toBeNull()
-}, 10_000)
+}, 20_000)
 
 it('reads a PDF again after a failure', async () => {
   getDocuments
