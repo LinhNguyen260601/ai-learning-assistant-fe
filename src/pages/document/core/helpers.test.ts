@@ -2,9 +2,13 @@ import { expect, it } from 'vitest'
 import {
   getCitedPage,
   getPageFromSearch,
+  getStatusNotice,
+  getStatusPollInterval,
   getWeakTopics,
   linkCitations,
 } from '@/pages/document/core/helpers'
+import { makeDocument } from '@/test/fixtures'
+import { DocumentStatus } from '@/types'
 
 it('turns citations into page links and leaves other brackets alone', () => {
   expect(linkCitations('A [p. 2] [p. 3]. Use `[]` and [1].')).toBe(
@@ -32,4 +36,56 @@ it('keeps at most five topics below 70 percent', () => {
   expect(getWeakTopics(topics).map(({ accuracy }) => accuracy)).toEqual([
     10, 20, 30, 40, 50,
   ])
+})
+
+const processing = makeDocument({ status: DocumentStatus.PROCESSING })
+const unreadable = makeDocument({
+  status: DocumentStatus.FAILED,
+  failureReason: 'unreadable',
+})
+
+it('explains why a document is not ready', () => {
+  expect(getStatusNotice(makeDocument())).toBeNull()
+  expect(getStatusNotice(processing)).toEqual({
+    label: 'Processing',
+    title: 'Still reading this PDF',
+    description:
+      'You can read it now. Chat, summaries, flashcards and quizzes open when it is done.',
+    isProcessing: true,
+    canRetry: false,
+  })
+  expect(getStatusNotice(unreadable)).toEqual({
+    label: 'Could not read this PDF',
+    title: 'This PDF could not be read',
+    description: 'Try again. If it keeps failing, upload the file again.',
+    isProcessing: false,
+    canRetry: true,
+  })
+  expect(
+    getStatusNotice(
+      makeDocument({
+        status: DocumentStatus.FAILED,
+        failureReason: 'no_text',
+      }),
+    ),
+  ).toEqual({
+    label: 'No readable text',
+    title: 'This PDF has no readable text',
+    description:
+      'It may be a scan. You can still read it here, but the AI cannot use it.',
+    isProcessing: false,
+    canRetry: false,
+  })
+})
+
+it('lets documents that failed before reasons were saved be retried', () => {
+  expect(
+    getStatusNotice(makeDocument({ status: DocumentStatus.FAILED })),
+  ).toEqual(getStatusNotice(unreadable))
+})
+
+it('asks again only while a document is processing', () => {
+  expect(getStatusPollInterval([makeDocument(), processing])).toBe(3000)
+  expect(getStatusPollInterval([makeDocument(), unreadable])).toBe(false)
+  expect(getStatusPollInterval([])).toBe(false)
 })

@@ -11,6 +11,7 @@ import {
   DocumentCardSkeleton,
   UploadDocumentModal,
 } from '@/pages/document/components'
+import { getStatusPollInterval } from '@/pages/document/core'
 import { documentsService } from '@/services'
 
 const Documents = () => {
@@ -24,6 +25,8 @@ const Documents = () => {
     queryFn: documentsService.getDocuments,
     // Also refetch after an upload made from the dashboard
     refetchOnMount: (query) => !query.state.data || query.state.isInvalidated,
+    refetchInterval: ({ state }) =>
+      getStatusPollInterval(state.data?.documents ?? []),
   })
 
   if (isPending) return <DocumentCardSkeleton />

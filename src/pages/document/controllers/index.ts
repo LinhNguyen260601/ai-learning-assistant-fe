@@ -1,5 +1,6 @@
 export { default as useUploadDocumentModalController } from './useUploadDocumentModalController'
 export { default as useDocumentCardController } from './useDocumentCardController'
+export { default as useRetryDocumentController } from './useRetryDocumentController'
 export { default as useChatController } from './useChatController'
 export { default as useAiActionController } from './useAiActionController'
 export { default as useFlashcardSetCardController } from './useFlashcardSetCardController'
