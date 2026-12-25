@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import { Button, theme as antdTheme, message } from 'antd'
-import { describe, expect, it } from 'vitest'
+import { afterAll, describe, expect, it } from 'vitest'
 import { AntdConfigProvider } from '@/integrations/antd/root-provider'
 import { theme } from '@/integrations/antd/theme'
 import { tokens } from '@/integrations/antd/tokens'
@@ -45,6 +45,14 @@ it('gives antd controls the same focus ring as the rest of the app', () => {
 })
 
 describe('style layers', () => {
+  // Messages left on screen would still be rendering when the test
+  // environment closes
+  afterAll(async () => {
+    message.destroy()
+    await waitFor(() => expect(screen.queryByText('Saved')).toBeNull())
+    await new Promise((resolve) => setTimeout(resolve, 50))
+  })
+
   it('puts antd below Tailwind utilities', () => {
     const order = css.indexOf(
       '@layer theme, base, antd, components, utilities;',

@@ -14,7 +14,8 @@ const send = (onText: (answer: string) => void = () => {}) =>
   aiService.streamMessage({ documentId: 'd1', question: 'Hi' }, onText)
 
 beforeEach(() => {
-  showMessage.mockReset()
+  // A real message would still be rendering when the test environment closes
+  showMessage.mockReset().mockReturnValue(undefined as never)
   vi.stubGlobal('fetch', fetchMock)
 })
 afterEach(() => vi.unstubAllGlobals())

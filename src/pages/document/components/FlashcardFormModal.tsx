@@ -1,15 +1,13 @@
-import { Form, Input, Modal, Radio } from 'antd'
+import { Form, Modal } from 'antd'
 import { useId, useRef } from 'react'
 import type { TextAreaRef } from 'antd/es/input/TextArea'
 import type { FlashcardCard, FlashcardInput } from '@/types'
 import {
-  ANSWER_MAX,
-  ANSWER_RULES,
-  DIFFICULTY_OPTIONS,
-  QUESTION_MAX,
-  QUESTION_RULES,
-  getCardFormValues,
-} from '@/pages/document/core'
+  AnswerField,
+  DifficultyField,
+  QuestionField,
+} from '@/pages/document/components/FlashcardFields'
+import { getCardFormValues } from '@/pages/document/core'
 
 interface FlashcardFormModalProps {
   open: boolean
@@ -59,22 +57,9 @@ const FlashcardFormModal = ({
         initialValues={getCardFormValues(card)}
         onFinish={onSave}
       >
-        <Form.Item label="Question" name="question" rules={QUESTION_RULES}>
-          <Input.TextArea
-            ref={questionRef}
-            autoSize={{ minRows: 2, maxRows: 4 }}
-            count={{ show: true, max: QUESTION_MAX }}
-          />
-        </Form.Item>
-        <Form.Item label="Answer" name="answer" rules={ANSWER_RULES}>
-          <Input.TextArea
-            autoSize={{ minRows: 5, maxRows: 10 }}
-            count={{ show: true, max: ANSWER_MAX }}
-          />
-        </Form.Item>
-        <Form.Item label="Difficulty" name="difficulty">
-          <Radio.Group block optionType="button" options={DIFFICULTY_OPTIONS} />
-        </Form.Item>
+        <QuestionField ref={questionRef} />
+        <AnswerField />
+        <DifficultyField />
       </Form>
     </Modal>
   )
