@@ -46,7 +46,6 @@ const useChatController = () => {
   } = useMutation({
     mutationFn: (payload: { documentId: string; question: string }) =>
       aiService.streamMessage(payload, setAnswerSoFar),
-    onMutate: () => setAnswerSoFar(''),
     onSuccess: (data, { documentId: sentTo, question }) => {
       const queryKey = [QUERY_KEY.CHAT_HISTORY, sentTo]
       queryClient.setQueryData<Array<Message>>(queryKey, (history = []) => [
@@ -115,6 +114,8 @@ const useChatController = () => {
 
     const question = inputValue.trim()
     setInputValue('')
+    // Before sending, or the last answer would show again for a moment
+    setAnswerSoFar('')
     isFollowing.current = true
     sendMessageMutation({ documentId, question })
   }, [inputValue, isSending, documentId, sendMessageMutation])

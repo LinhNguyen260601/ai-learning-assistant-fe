@@ -233,3 +233,21 @@ it('stops following the answer when the student scrolls up', async () => {
   write('Water moves.')
   expect(scrollIntoView).toHaveBeenCalledTimes(2)
 })
+
+it('never shows an answer twice', async () => {
+  const { container, input, write, finish } = await askQuestion()
+  // A copy would be there for a moment only, so look at every change
+  let mostCopies = 0
+  const observer = new MutationObserver(() => {
+    mostCopies = Math.max(mostCopies, screen.queryAllByText('Water').length)
+  })
+  observer.observe(container, { childList: true, subtree: true })
+
+  write('Water')
+  finish('Water')
+  await waitFor(() => expect(getChatHistory).toHaveBeenCalledTimes(2))
+  send(input, 'What else?')
+  await screen.findByText('Writing an answer')
+  observer.disconnect()
+  expect(mostCopies).toBe(1)
+})
