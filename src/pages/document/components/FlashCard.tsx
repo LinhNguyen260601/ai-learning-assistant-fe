@@ -1,12 +1,21 @@
 import { Button } from 'antd'
 import { Plus } from 'lucide-react'
+import type { FlashcardCard } from '@/types'
 import { StateMessage } from '@/components'
+import EditFlashcards from '@/pages/document/components/EditFlashcards'
 import FlashCardLoading from '@/pages/document/components/FlashCardLoading'
 import FlashCardReviews from '@/pages/document/components/FlashCardReviews'
+import FlashcardFormModal from '@/pages/document/components/FlashcardFormModal'
 import FlashcardSetCard from '@/pages/document/components/FlashcardSetCard'
 import useFlashCardController from '@/pages/document/controllers/useFlashCardController'
+import useFlashcardEditor from '@/pages/document/controllers/useFlashcardEditor'
 
-const FlashCard = () => {
+interface FlashcardTabProps {
+  controller: ReturnType<typeof useFlashCardController>
+  onEditCard: (card: FlashcardCard) => void
+}
+
+const FlashcardTab = ({ controller, onEditCard }: FlashcardTabProps) => {
   const {
     isFlipped,
     selectedSetId,
@@ -14,12 +23,15 @@ const FlashCard = () => {
     currentCard,
     totalCards,
     selectedSet,
+    editingSet,
     flashcardSets,
     handleNext,
     handlePrevious,
     handleToggleStar,
     handleBackToSets,
     handleCardClick,
+    handleEditClick,
+    handleEditDone,
     handleFlip,
     handleRate,
     isLoading,
@@ -27,9 +39,12 @@ const FlashCard = () => {
     refetch,
     handleGenerateFlashcards,
     isGeneratingFlashcards,
-  } = useFlashCardController()
+  } = controller
 
-  if (selectedSetId && selectedSet && currentCard) {
+  if (editingSet)
+    return <EditFlashcards flashcardSet={editingSet} onBack={handleEditDone} />
+
+  if (selectedSetId && selectedSet && currentCard)
     return (
       <FlashCardReviews
         isFlipped={isFlipped}
@@ -37,6 +52,7 @@ const FlashCard = () => {
         currentIndex={currentIndex}
         currentCard={currentCard}
         onRate={handleRate}
+        onEdit={() => onEditCard(currentCard)}
         onNext={handleNext}
         onFlip={handleFlip}
         onPrevious={handlePrevious}
@@ -44,7 +60,6 @@ const FlashCard = () => {
         onBackToSets={handleBackToSets}
       />
     )
-  }
 
   if (isLoading) return <FlashCardLoading />
 
@@ -90,11 +105,31 @@ const FlashCard = () => {
               key={flashcardSet._id}
               flashcardSet={flashcardSet}
               onCardClick={handleCardClick}
+              onEditClick={handleEditClick}
             />
           ))}
         </ul>
       )}
     </section>
+  )
+}
+
+const FlashCard = () => {
+  const controller = useFlashCardController()
+  const editor = useFlashcardEditor(controller.selectedSetId ?? '')
+
+  return (
+    <>
+      <FlashcardTab controller={controller} onEditCard={editor.openEdit} />
+      {/* Stays when the studied card is deleted elsewhere, to keep the text */}
+      <FlashcardFormModal
+        open={editor.isFormOpen}
+        card={editor.editingCard}
+        isSaving={editor.isSaving}
+        onSave={editor.handleSave}
+        onCancel={editor.closeForm}
+      />
+    </>
   )
 }
 
