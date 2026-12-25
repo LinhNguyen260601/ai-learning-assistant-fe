@@ -1,4 +1,3 @@
-import { useQuery } from '@tanstack/react-query'
 import { useNavigate, useParams, useSearch } from '@tanstack/react-router'
 import { Tabs } from 'antd'
 import { ArrowLeft } from 'lucide-react'
@@ -7,23 +6,22 @@ import type { ReactNode } from 'react'
 import type { DocumentTab } from '@/pages/document/core'
 import type { Document } from '@/types'
 import { LinkButton, StateMessage } from '@/components'
-import { QUERY_KEY } from '@/constants'
 import { useIsMobile } from '@/hooks'
 import {
   AIActionSkeleton,
   DocumentNotReady,
   FlashCardLoading,
   PDFDocument,
+  ReadyAnnouncer,
 } from '@/pages/document/components'
 import DocumentDetailsSkeleton from '@/pages/document/components/DocumentDetailsSkeleton'
 import QuizLoading from '@/pages/document/components/QuizLoading'
+import { useDocumentController } from '@/pages/document/controllers'
 import {
   getActiveTab,
   getPageFromSearch,
   getStatusNotice,
-  getStatusPollInterval,
 } from '@/pages/document/core'
-import { documentsService } from '@/services'
 
 const Chat = lazy(() => import('@/pages/document/components/Chat'))
 const AIAction = lazy(() => import('@/pages/document/components/AIAction'))
@@ -111,12 +109,7 @@ const DocumentDetails = () => {
     from: '/_authenticated/documents/$id',
   })
 
-  const { data: document, isPending } = useQuery<Document>({
-    queryKey: [QUERY_KEY.DOCUMENT, id],
-    queryFn: () => documentsService.getDocument(id),
-    refetchInterval: ({ state }) =>
-      getStatusPollInterval(state.data ? [state.data] : []),
-  })
+  const { document, isPending } = useDocumentController(id)
 
   if (isPending) return <DocumentDetailsSkeleton />
 
@@ -162,6 +155,7 @@ const DocumentDetails = () => {
 
   return (
     <main className="flex h-full flex-col">
+      <ReadyAnnouncer documents={[document]} />
       {/* antd sizes the tab strip as if the title shared its row, so only put it
           there when it does */}
       {isMobile && <div className="bg-white px-4 pt-3 sm:px-6">{title}</div>}

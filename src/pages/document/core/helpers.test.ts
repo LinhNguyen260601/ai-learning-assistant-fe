@@ -2,6 +2,7 @@ import { expect, it } from 'vitest'
 import {
   getCitedPage,
   getPageFromSearch,
+  getReadyAnnouncement,
   getStatusNotice,
   getStatusPollInterval,
   getWeakTopics,
@@ -88,4 +89,17 @@ it('asks again only while a document is processing', () => {
   expect(getStatusPollInterval([makeDocument(), processing])).toBe(3000)
   expect(getStatusPollInterval([makeDocument(), unreadable])).toBe(false)
   expect(getStatusPollInterval([])).toBe(false)
+})
+
+it('announces only PDFs that went from processing to ready', () => {
+  const ready = makeDocument()
+  const failed = makeDocument({ status: DocumentStatus.FAILED })
+  expect(getReadyAnnouncement([processing], [ready])).toBe('Biology is ready')
+  expect(getReadyAnnouncement([processing], [processing])).toBeNull()
+  expect(getReadyAnnouncement([ready], [ready])).toBeNull()
+  // Clears the last one, so the same PDF can be announced again
+  expect(getReadyAnnouncement([failed], [processing])).toBe('')
+  expect(getReadyAnnouncement([processing], [failed])).toBe('')
+  // Not seen before, such as on the first load
+  expect(getReadyAnnouncement([], [ready])).toBe('')
 })

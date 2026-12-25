@@ -28,6 +28,10 @@ const getErrorMessage = (error: unknown) => {
   }
 }
 
+/** True when the API says that what was asked for does not exist */
+export const isNotFoundError = (error: unknown) =>
+  error instanceof AxiosError && error.response?.status === 404
+
 /**
  * Makes an API call using Axios with various HTTP methods.
  *
