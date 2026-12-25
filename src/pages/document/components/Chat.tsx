@@ -1,13 +1,17 @@
 import { Button, Input } from 'antd'
 import { Link, useParams } from '@tanstack/react-router'
-import { Send } from 'lucide-react'
+import { BookOpen, Send } from 'lucide-react'
 import type { ComponentProps } from 'react'
 import type { Message } from '@/pages/document/core'
 import { SkeletonBlock } from '@/components'
 import Logo from '@/components/Logo'
 import Markdown from '@/components/Markdown'
 import ChatLoadingIndicator from '@/pages/document/components/ChatLoadingIndicator'
-import { useChatController } from '@/pages/document/controllers'
+import SaveAnswerModal from '@/pages/document/components/SaveAnswerModal'
+import {
+  useChatController,
+  useSaveAnswerController,
+} from '@/pages/document/controllers'
 import {
   CHAT_STARTERS,
   getCitedPage,
@@ -38,7 +42,13 @@ const AnswerLink = ({ href, children }: ComponentProps<'a'>) => {
 
 const ANSWER_COMPONENTS = { a: AnswerLink }
 
-const ChatMessage = ({ message }: { message: Message }) =>
+interface ChatMessageProps {
+  message: Message
+  /** Left out while the answer is still being written */
+  onSave?: () => void
+}
+
+const ChatMessage = ({ message, onSave }: ChatMessageProps) =>
   message.role === 'user' ? (
     <li className="ml-auto max-w-[85%] rounded-control bg-primary px-4 py-3 wrap-anywhere whitespace-pre-wrap text-white">
       {message.content}
@@ -46,12 +56,24 @@ const ChatMessage = ({ message }: { message: Message }) =>
   ) : (
     <li className="flex items-start gap-3">
       <Logo variant="mark" className="size-9 shrink-0" />
-      <Markdown
-        className="min-w-0 rounded-control border border-line bg-white px-4 py-3"
-        components={ANSWER_COMPONENTS}
-      >
-        {linkCitations(message.content)}
-      </Markdown>
+      <div className="min-w-0">
+        <Markdown
+          className="rounded-control border border-line bg-white px-4 py-3"
+          components={ANSWER_COMPONENTS}
+        >
+          {linkCitations(message.content)}
+        </Markdown>
+        {onSave && (
+          <Button
+            type="link"
+            icon={<BookOpen size={18} />}
+            className="mt-1 px-0"
+            onClick={onSave}
+          >
+            Save as flashcard
+          </Button>
+        )}
+      </div>
     </li>
   )
 
@@ -70,6 +92,7 @@ const Chat = () => {
     handleInputChange,
     handleStarterClick,
   } = useChatController()
+  const saveAnswer = useSaveAnswerController()
 
   const isEmpty = !isLoadingChatHistory && messages.length === 0
 
@@ -110,7 +133,11 @@ const Chat = () => {
 
           <ul className="flex flex-col gap-6" aria-live="polite">
             {messages.map((message, index) => (
-              <ChatMessage key={index} message={message} />
+              <ChatMessage
+                key={index}
+                message={message}
+                onSave={() => saveAnswer.openFor(messages, index)}
+              />
             ))}
           </ul>
           {isSending && (
@@ -153,6 +180,8 @@ const Chat = () => {
           </Button>
         </div>
       </div>
+
+      <SaveAnswerModal controller={saveAnswer} />
     </section>
   )
 }

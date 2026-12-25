@@ -63,6 +63,27 @@ const FlashcardsService = {
     if (!response?.success) throw new Error(response?.message)
   },
 
+  /** Creates a set for a document, with its first card */
+  createSet: async ({
+    documentId,
+    card,
+  }: {
+    documentId: string
+    card: FlashcardInput
+  }): Promise<FlashcardSet> => {
+    const response = await apiCall<
+      FlashcardInput & { documentId: string },
+      ApiReponse<FlashcardSet>
+    >({
+      url: '/flashcards',
+      method: 'POST',
+      data: { documentId, ...card },
+    })
+    if (!response?.success) throw new Error(response?.message)
+    message.success(response.message)
+    return response.data
+  },
+
   addCard: async ({
     setId,
     card,

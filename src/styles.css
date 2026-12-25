@@ -105,6 +105,11 @@
       @apply mt-5 text-item;
     }
 
+    /* Flashcards centre their text, which would leave the bullets behind */
+    :is(ul, ol, pre) {
+      @apply text-left;
+    }
+
     :is(ul, ol) {
       @apply pl-5;
     }
