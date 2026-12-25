@@ -133,6 +133,7 @@ it('shows that a PDF is processing, then its counts when it is ready', async () 
   expect(screen.queryByText('2 flashcard sets')).toBeNull()
   await screen.findByText('2 flashcard sets', undefined, { timeout: 15_000 })
   expect(screen.queryByText('Processing')).toBeNull()
+  expect(await screen.findByText('Biology is ready')).toBeTruthy()
 }, 20_000)
 
 it('reads a PDF again after a failure', async () => {
@@ -144,8 +145,14 @@ it('reads a PDF again after a failure', async () => {
   retryDocument.mockResolvedValue(undefined)
   renderWithProviders(<Documents />, route)
   await screen.findByText('Could not read this PDF')
-  fireEvent.click(screen.getByRole('button', { name: 'Try again: Biology' }))
+  const button = screen.getByRole('button', { name: 'Try again: Biology' })
+  button.focus()
+  fireEvent.click(button)
   expect(await screen.findByText('Processing')).toBeTruthy()
+  // The button is gone, so a keyboard user must land somewhere on the card
+  expect(document.activeElement).toBe(
+    screen.getByRole('link', { name: 'Biology' }),
+  )
   expect(retryDocument.mock.calls[0][0]).toBe('d1')
 })
 

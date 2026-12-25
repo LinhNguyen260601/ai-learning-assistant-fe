@@ -118,3 +118,26 @@ export const getIsFollowing = (
   if (distance < NEAR_BOTTOM_PX) return true
   return wasFollowing
 }
+
+/**
+ * What to say when documents went from processing to ready. Empty when the
+ * statuses changed in another way, null when they did not change.
+ */
+export const getReadyAnnouncement = (
+  before: Array<Document>,
+  now: Array<Document>,
+): string | null => {
+  const statusBefore = new Map(before.map(({ _id, status }) => [_id, status]))
+  const changed = now.filter(
+    ({ _id, status }) => statusBefore.get(_id) !== status,
+  )
+  if (!changed.length) return null
+  return changed
+    .filter(
+      ({ _id, status }) =>
+        status === DocumentStatus.READY &&
+        statusBefore.get(_id) === DocumentStatus.PROCESSING,
+    )
+    .map(({ title }) => `${title} is ready`)
+    .join('. ')
+}
