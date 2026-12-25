@@ -1,5 +1,7 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { AxiosError } from 'axios'
 import { beforeEach, expect, it, vi } from 'vitest'
+import type { AxiosResponse } from 'axios'
 import type { DueCard } from '@/types'
 import Review from '@/pages/review'
 import { flashcardsService } from '@/services'
@@ -14,6 +16,10 @@ const cards: Array<DueCard> = makeFlashcardSet(2).cards.map((card) => ({
   documentId: 'd1',
   documentTitle: 'Biology',
 }))
+
+const notFound = new AxiosError('gone', undefined, undefined, undefined, {
+  status: 404,
+} as AxiosResponse)
 
 const rate = async (position: string, rating: string) => {
   await screen.findByRole('group', { name: position })
@@ -44,6 +50,35 @@ it('repeats a card whose rating was not saved', async () => {
   renderWithProviders(<Review />)
   await rate('Card 1 of 2', 'Good')
   expect(await screen.findByRole('group', { name: 'Card 2 of 3' })).toBeTruthy()
+})
+
+it.each(['Good', 'Forgot'])(
+  'does not repeat a deleted card rated %s',
+  async (rating) => {
+    review.mockRejectedValueOnce(notFound)
+    renderWithProviders(<Review />)
+    await rate('Card 1 of 2', rating)
+    await rate('Card 2 of 2', 'Good')
+    expect(await screen.findByText('All done for today')).toBeTruthy()
+  },
+)
+
+it('shows the next question when the card on the screen turns out to be deleted', async () => {
+  let fail = (_error: Error) => {}
+  review.mockReturnValueOnce(new Promise((_, reject) => (fail = reject)))
+  review.mockRejectedValueOnce(new Error('down'))
+  renderWithProviders(<Review />)
+  await rate('Card 1 of 2', 'Forgot')
+  await rate('Card 2 of 3', 'Good')
+  await screen.findByRole('group', { name: 'Card 3 of 4' })
+  fireEvent.click(screen.getByRole('button', { name: 'Show answer' }))
+
+  fail(notFound)
+  expect(await screen.findByRole('group', { name: 'Card 3 of 3' })).toBeTruthy()
+  expect(screen.getByText('Question 2')).toBeTruthy()
+  expect(screen.getByTestId('flashcard-front').hasAttribute('inert')).toBe(
+    false,
+  )
 })
 
 it('loads the next cards when more are due', async () => {
