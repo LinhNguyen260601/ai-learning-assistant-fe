@@ -8,6 +8,8 @@ const DocumentsService = {
     const response = await apiCall<undefined, ApiReponse<DocumentsResponse>>({
       url: '/documents',
       method: 'GET',
+      // The pages say so themselves, and this repeats while a PDF is processing
+      isShowError: false,
     })
     if (!response?.success) throw new Error(response?.message)
     return response.data
@@ -16,6 +18,8 @@ const DocumentsService = {
     const response = await apiCall<undefined, ApiReponse<Document>>({
       url: `/documents/${documentId}`,
       method: 'GET',
+      // The pages say so themselves, and this repeats while a PDF is processing
+      isShowError: false,
     })
     if (!response?.success) throw new Error(response?.message)
     return response.data

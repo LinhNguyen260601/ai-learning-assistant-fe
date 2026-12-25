@@ -1,6 +1,7 @@
 export { default as AIAction } from './AIAction'
 export { default as AIActionSkeleton } from './AIActionSkeleton'
 export { default as DocumentCard } from './DocumentCard'
+export { default as DocumentNotReady } from './DocumentNotReady'
 export { default as DocumentCardSkeleton } from './DocumentCardSkeleton'
 export { default as UploadDocumentModal } from './UploadDocumentModal'
 export { default as PDFDocument } from './PDFDocument'

@@ -6,6 +6,7 @@ interface StateMessageProps {
   description?: string
   action?: ReactNode
   robot?: boolean
+  icon?: ReactNode
   /** Use 1 when the message is the whole page */
   headingLevel?: 1 | 2
 }
@@ -16,6 +17,7 @@ const StateMessage = ({
   description,
   action,
   robot = false,
+  icon,
   headingLevel = 2,
 }: StateMessageProps) => {
   const Heading = `h${headingLevel}` as const
@@ -23,6 +25,7 @@ const StateMessage = ({
   return (
     <div className="mx-auto flex max-w-md flex-col items-center px-4 py-12 text-center">
       {robot && <Robot className="mb-6 h-44 w-auto" />}
+      {icon && <div className="mb-4">{icon}</div>}
       <Heading
         className={headingLevel === 1 ? 'text-page-title' : 'text-section'}
       >
