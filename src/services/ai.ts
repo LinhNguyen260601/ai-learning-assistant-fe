@@ -6,7 +6,7 @@ import type {
   SummaryResponse,
 } from '@/pages/document/core/types'
 import type { ApiReponse, FlashcardSet } from '@/types'
-import { apiCall } from '@/utils'
+import { apiCall, apiStream } from '@/utils'
 
 // Reading a whole document takes longer than other requests may
 const config = { timeout: 120_000 }
@@ -27,21 +27,21 @@ const AIService = {
     return response.data
   },
 
-  sendMessage: async (payload: {
-    documentId: string
-    question: string
-  }): Promise<ChatResponse> => {
-    const response = await apiCall<
-      { documentId: string; question: string },
-      ApiReponse<ChatResponse>
-    >({
-      url: '/ai/chat',
-      method: 'POST',
+  /** Calls `onText` with the answer so far, each time it grows */
+  streamMessage: (
+    payload: { documentId: string; question: string },
+    onText: (answer: string) => void,
+  ): Promise<ChatResponse> => {
+    let answer = ''
+    return apiStream<typeof payload, ChatResponse>({
+      url: '/ai/chat/stream',
       config,
       data: payload,
+      onText: (text) => {
+        answer += text
+        onText(answer)
+      },
     })
-    if (!response?.success) throw new Error(response?.message)
-    return response.data
   },
 
   generateSummary: async (payload: {

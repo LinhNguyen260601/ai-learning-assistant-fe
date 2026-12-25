@@ -94,6 +94,31 @@ export const getStatusPollInterval = (
   documents.some(({ status }) => status === DocumentStatus.PROCESSING) &&
   STATUS_POLL_MS
 
+const NEAR_BOTTOM_PX = 80
+
+type ScrollPosition = Pick<
+  Element,
+  'scrollTop' | 'scrollHeight' | 'clientHeight'
+>
+
+/**
+ * Whether the chat should keep up with new text. Scrolling up stops it, and
+ * reaching the bottom starts it again. Anything else, such as the steps of a
+ * smooth scroll down, changes nothing.
+ */
+export const getIsFollowing = (
+  wasFollowing: boolean,
+  previousTop: number,
+  { scrollTop, scrollHeight, clientHeight }: ScrollPosition,
+): boolean => {
+  const distance = scrollHeight - scrollTop - clientHeight
+  // Shorter text also moves the page up, but leaves it at the very end
+  if (distance <= 1) return true
+  if (scrollTop < previousTop) return false
+  if (distance < NEAR_BOTTOM_PX) return true
+  return wasFollowing
+}
+
 /**
  * What to say when documents went from processing to ready. Empty when the
  * statuses changed in another way, null when they did not change.
