@@ -37,6 +37,8 @@ const FlashcardFormModal = ({
       centered
       // Every opening starts from the card, not from what was typed before
       destroyOnHidden
+      // A click beside the dialog would lose a long answer
+      maskClosable={false}
       title={card ? 'Edit card' : 'Add card'}
       open={open}
       okText={card ? 'Save card' : 'Add card'}

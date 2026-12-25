@@ -1,5 +1,6 @@
 import { Button } from 'antd'
 import { Plus } from 'lucide-react'
+import type { FlashcardCard } from '@/types'
 import { StateMessage } from '@/components'
 import EditFlashcards from '@/pages/document/components/EditFlashcards'
 import FlashCardLoading from '@/pages/document/components/FlashCardLoading'
@@ -9,7 +10,12 @@ import FlashcardSetCard from '@/pages/document/components/FlashcardSetCard'
 import useFlashCardController from '@/pages/document/controllers/useFlashCardController'
 import useFlashcardEditor from '@/pages/document/controllers/useFlashcardEditor'
 
-const FlashCard = () => {
+interface FlashcardTabProps {
+  controller: ReturnType<typeof useFlashCardController>
+  onEditCard: (card: FlashcardCard) => void
+}
+
+const FlashcardTab = ({ controller, onEditCard }: FlashcardTabProps) => {
   const {
     isFlipped,
     selectedSetId,
@@ -33,38 +39,27 @@ const FlashCard = () => {
     refetch,
     handleGenerateFlashcards,
     isGeneratingFlashcards,
-  } = useFlashCardController()
-  const editor = useFlashcardEditor(selectedSetId ?? '')
+  } = controller
 
   if (editingSet)
     return <EditFlashcards flashcardSet={editingSet} onBack={handleEditDone} />
 
-  if (selectedSetId && selectedSet && currentCard) {
+  if (selectedSetId && selectedSet && currentCard)
     return (
-      <>
-        <FlashCardReviews
-          isFlipped={isFlipped}
-          totalCards={totalCards}
-          currentIndex={currentIndex}
-          currentCard={currentCard}
-          onRate={handleRate}
-          onEdit={() => editor.openEdit(currentCard)}
-          onNext={handleNext}
-          onFlip={handleFlip}
-          onPrevious={handlePrevious}
-          onToggleStar={handleToggleStar}
-          onBackToSets={handleBackToSets}
-        />
-        <FlashcardFormModal
-          open={editor.isFormOpen}
-          card={editor.editingCard}
-          isSaving={editor.isSaving}
-          onSave={editor.handleSave}
-          onCancel={editor.closeForm}
-        />
-      </>
+      <FlashCardReviews
+        isFlipped={isFlipped}
+        totalCards={totalCards}
+        currentIndex={currentIndex}
+        currentCard={currentCard}
+        onRate={handleRate}
+        onEdit={() => onEditCard(currentCard)}
+        onNext={handleNext}
+        onFlip={handleFlip}
+        onPrevious={handlePrevious}
+        onToggleStar={handleToggleStar}
+        onBackToSets={handleBackToSets}
+      />
     )
-  }
 
   if (isLoading) return <FlashCardLoading />
 
@@ -116,6 +111,25 @@ const FlashCard = () => {
         </ul>
       )}
     </section>
+  )
+}
+
+const FlashCard = () => {
+  const controller = useFlashCardController()
+  const editor = useFlashcardEditor(controller.selectedSetId ?? '')
+
+  return (
+    <>
+      <FlashcardTab controller={controller} onEditCard={editor.openEdit} />
+      {/* Stays when the studied card is deleted elsewhere, to keep the text */}
+      <FlashcardFormModal
+        open={editor.isFormOpen}
+        card={editor.editingCard}
+        isSaving={editor.isSaving}
+        onSave={editor.handleSave}
+        onCancel={editor.closeForm}
+      />
+    </>
   )
 }
 

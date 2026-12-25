@@ -103,6 +103,8 @@ const StudyCard = ({
   // The button just used may be hidden or disabled now. Focus on the card keeps
   // the keyboard working
   useEffect(() => {
+    // The card can change behind an open dialog, which keeps the focus
+    if (document.activeElement?.closest('[role="dialog"]')) return
     cardRef.current?.focus({ preventScroll: true })
   }, [card._id, isFlipped])
 

@@ -147,6 +147,13 @@ const useFlashCardController = () => {
     const previousFlashcardSetId = previousFlashcardSetIdRef.current
     previousFlashcardSetIdRef.current = flashcardSetIdFromSearch
 
+    // A link to a set, for example a new practice set, ends the editing
+    if (
+      flashcardSetIdFromSearch &&
+      flashcardSetIdFromSearch !== previousFlashcardSetId
+    )
+      setEditingSetId(null)
+
     // Only auto-select if:
     // 1. flashcardSetIdFromSearch exists in URL
     // 2. selectedSetId is null OR different from flashcardSetIdFromSearch

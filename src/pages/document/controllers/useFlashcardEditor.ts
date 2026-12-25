@@ -6,20 +6,31 @@ import useFlashcardSetCache from '@/pages/document/controllers/useFlashcardSetCa
 import { trimCard } from '@/pages/document/core'
 import { flashcardsService } from '@/services'
 
+interface EditorTarget {
+  setId: string
+  /** Without a card, the dialog adds a new one */
+  card?: FlashcardCard
+}
+
 /** The dialog that adds a card to a set, or edits one of its cards */
 const useFlashcardEditor = (setId: string) => {
   const { value: isFormOpen, open, close } = useToggle(false)
-  // Stays set while the dialog closes, so its title does not change on the way
-  const [editingCard, setEditingCard] = useState<FlashcardCard>()
+  // Set on opening: the dialog can outlive the set on the page, and its title
+  // must not change while it closes
+  const [target, setTarget] = useState<EditorTarget>({ setId })
   // `isPending` is a render late, which lets a second click through
   const isSavingRef = useRef(false)
   const { showUpdatedSet, reloadSets } = useFlashcardSetCache()
 
   const { mutate: saveCard, isPending: isSaving } = useMutation({
     mutationFn: (card: FlashcardInput) =>
-      editingCard
-        ? flashcardsService.updateCard({ setId, cardId: editingCard._id, card })
-        : flashcardsService.addCard({ setId, card }),
+      target.card
+        ? flashcardsService.updateCard({
+            setId: target.setId,
+            cardId: target.card._id,
+            card,
+          })
+        : flashcardsService.addCard({ setId: target.setId, card }),
     onSuccess: async (updated) => {
       await showUpdatedSet(updated)
       close()
@@ -31,12 +42,12 @@ const useFlashcardEditor = (setId: string) => {
   })
 
   const openAdd = () => {
-    setEditingCard(undefined)
+    setTarget({ setId })
     open()
   }
 
   const openEdit = (card: FlashcardCard) => {
-    setEditingCard(card)
+    setTarget({ setId, card })
     open()
   }
 
@@ -52,7 +63,7 @@ const useFlashcardEditor = (setId: string) => {
 
   return {
     isFormOpen,
-    editingCard,
+    editingCard: target.card,
     isSaving,
     openAdd,
     openEdit,

@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, expect, it, vi } from 'vitest'
 import type { FlashcardSet } from '@/types'
 import FlashCard from '@/pages/document/components/FlashCard'
@@ -250,4 +250,75 @@ it('edits the card being studied and stays on it', async () => {
   expect(screen.getByTestId('flashcard-front').hasAttribute('inert')).toBe(
     false,
   )
+})
+
+it('opens a new practice set over the list being edited', async () => {
+  const set = makeFlashcardSet()
+  const practice: FlashcardSet = {
+    ...withCards([{ ...set.cards[0], _id: 'p1', question: 'Practice' }]),
+    _id: 's2',
+  }
+  getSets.mockResolvedValue({ flashcardSets: [set, practice], count: 2 })
+  const { router } = renderWithProviders(<FlashCard />, {
+    path: '/_authenticated/documents/$id',
+    initialEntry: '/documents/d1?tab=quiz',
+  })
+  fireEvent.click(
+    (await screen.findAllByRole('button', { name: 'Edit cards' }))[0],
+  )
+  await screen.findByRole('heading', { name: 'Edit cards' })
+
+  act(() =>
+    router.history.push('/documents/d1?tab=flashcards&flashcardSetId=s2'),
+  )
+
+  expect(await screen.findByText('1 of 1')).toBeTruthy()
+  expect(screen.getByText('Practice')).toBeTruthy()
+  expect(screen.queryByRole('heading', { name: 'Edit cards' })).toBeNull()
+})
+
+it('keeps the text when the studied card was the last and is gone', async () => {
+  updateCard.mockRejectedValue(new Error('gone'))
+  openTab(makeFlashcardSet(1))
+  await click('Study')
+  await click('Edit card')
+  type(await getDialog(), 'Question', 'Better')
+  getSets.mockResolvedValue({ flashcardSets: [withCards([])], count: 1 })
+  press(await getDialog(), 'Save card')
+
+  expect(await screen.findByText('0 flashcards')).toBeTruthy()
+  const dialog = await getDialog()
+  expect(getText(dialog, 'Question')).toBe('Better')
+  press(dialog, 'Cancel')
+  await expectClosed()
+})
+
+it('keeps the focus in the dialog when the studied card is gone', async () => {
+  const set = makeFlashcardSet()
+  updateCard.mockRejectedValue(new Error('gone'))
+  openTab(set)
+  await click('Study')
+  await click('Edit card')
+  const question = within(await getDialog()).getByLabelText('Question')
+  await waitFor(() => expect(document.activeElement).toBe(question))
+  getSets.mockResolvedValue({
+    flashcardSets: [withCards(set.cards.slice(1))],
+    count: 1,
+  })
+  press(await getDialog(), 'Save card')
+
+  expect(await screen.findByText('1 of 2')).toBeTruthy()
+  expect(document.activeElement).toBe(question)
+})
+
+it('does not lose the text to a click outside the dialog', async () => {
+  await openList()
+  await click('Add card')
+  const dialog = await getDialog()
+  type(dialog, 'Question', 'Long text')
+  fireEvent.click(dialog.closest('.ant-modal-wrap')!)
+
+  // A dialog that closes starts to leave at once
+  await new Promise((resolve) => setTimeout(resolve, 100))
+  expect(getText(await getDialog(), 'Question')).toBe('Long text')
 })
