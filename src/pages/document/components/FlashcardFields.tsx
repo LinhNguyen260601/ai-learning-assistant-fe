@@ -9,11 +9,11 @@ import {
   QUESTION_RULES,
 } from '@/pages/document/core'
 
-interface TextFieldProps {
+interface QuestionFieldProps {
   ref?: Ref<TextAreaRef>
 }
 
-export const QuestionField = ({ ref }: TextFieldProps) => (
+export const QuestionField = ({ ref }: QuestionFieldProps) => (
   <Form.Item label="Question" name="question" rules={QUESTION_RULES}>
     <Input.TextArea
       ref={ref}
@@ -23,10 +23,14 @@ export const QuestionField = ({ ref }: TextFieldProps) => (
   </Form.Item>
 )
 
-export const AnswerField = ({ ref }: TextFieldProps) => (
+interface AnswerFieldProps {
+  autoFocus?: boolean
+}
+
+export const AnswerField = ({ autoFocus }: AnswerFieldProps) => (
   <Form.Item label="Answer" name="answer" rules={ANSWER_RULES}>
     <Input.TextArea
-      ref={ref}
+      autoFocus={autoFocus}
       autoSize={{ minRows: 5, maxRows: 10 }}
       count={{ show: true, max: ANSWER_MAX }}
     />
