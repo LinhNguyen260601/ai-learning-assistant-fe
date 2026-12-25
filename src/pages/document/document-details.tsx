@@ -11,12 +11,18 @@ import { QUERY_KEY } from '@/constants'
 import { useIsMobile } from '@/hooks'
 import {
   AIActionSkeleton,
+  DocumentNotReady,
   FlashCardLoading,
   PDFDocument,
 } from '@/pages/document/components'
 import DocumentDetailsSkeleton from '@/pages/document/components/DocumentDetailsSkeleton'
 import QuizLoading from '@/pages/document/components/QuizLoading'
-import { getActiveTab, getPageFromSearch } from '@/pages/document/core'
+import {
+  getActiveTab,
+  getPageFromSearch,
+  getStatusNotice,
+  getStatusPollInterval,
+} from '@/pages/document/core'
 import { documentsService } from '@/services'
 
 const Chat = lazy(() => import('@/pages/document/components/Chat'))
@@ -24,21 +30,13 @@ const AIAction = lazy(() => import('@/pages/document/components/AIAction'))
 const FlashCard = lazy(() => import('@/pages/document/components/FlashCard'))
 const Quizzes = lazy(() => import('@/pages/document/components/Quizzes'))
 
-const getTabs = (
-  document: Document,
-  page: number | undefined,
-): Array<{ key: DocumentTab; label: string; children: ReactNode }> => [
-  {
-    key: 'content',
-    label: 'Read',
-    children: (
-      <PDFDocument
-        title={document.title}
-        filePath={document.filePath}
-        page={page}
-      />
-    ),
-  },
+interface TabItem {
+  key: DocumentTab
+  label: string
+  children: ReactNode
+}
+
+const STUDY_TABS: Array<TabItem> = [
   {
     key: 'chat',
     label: 'Chat',
@@ -77,6 +75,34 @@ const getTabs = (
   },
 ]
 
+const getTabs = (
+  document: Document,
+  page: number | undefined,
+): Array<TabItem> => {
+  const notice = getStatusNotice(document)
+  const readTab: TabItem = {
+    key: 'content',
+    label: 'Read',
+    children: (
+      <PDFDocument
+        title={document.title}
+        filePath={document.filePath}
+        page={page}
+      />
+    ),
+  }
+  if (!notice) return [readTab, ...STUDY_TABS]
+
+  // The study tools need the document's text; reading the PDF does not
+  return [
+    readTab,
+    ...STUDY_TABS.map((tab) => ({
+      ...tab,
+      children: <DocumentNotReady documentId={document._id} notice={notice} />,
+    })),
+  ]
+}
+
 const DocumentDetails = () => {
   const navigate = useNavigate()
   const isMobile = useIsMobile(1024)
@@ -88,6 +114,8 @@ const DocumentDetails = () => {
   const { data: document, isPending } = useQuery<Document>({
     queryKey: [QUERY_KEY.DOCUMENT, id],
     queryFn: () => documentsService.getDocument(id),
+    refetchInterval: ({ state }) =>
+      getStatusPollInterval(state.data ? [state.data] : []),
   })
 
   if (isPending) return <DocumentDetailsSkeleton />

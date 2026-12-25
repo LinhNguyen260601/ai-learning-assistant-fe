@@ -4,7 +4,9 @@ import { BookOpen, ClipboardCheck } from 'lucide-react'
 import type { Document } from '@/types'
 import { MoreMenu } from '@/components'
 import DocumentCover from '@/pages/document/components/DocumentCover'
+import DocumentStatusLine from '@/pages/document/components/DocumentStatusLine'
 import { useDocumentCardController } from '@/pages/document/controllers'
+import { getStatusNotice } from '@/pages/document/core'
 import { formatFileSize, formatRelativeTime } from '@/utils/format'
 
 const DocumentCard = ({ document }: { document: Document }) => {
@@ -16,6 +18,7 @@ const DocumentCard = ({ document }: { document: Document }) => {
     handleDeleteCancel,
   } = useDocumentCardController(document._id)
 
+  const notice = getStatusNotice(document)
   const flashcardCount = document.flashcardCount || 0
   const quizCount = document.quizCount || 0
 
@@ -47,22 +50,26 @@ const DocumentCard = ({ document }: { document: Document }) => {
         </div>
       </div>
 
-      <ul className="mt-auto flex flex-wrap gap-x-5 gap-y-1 pt-4 text-small">
-        <li className="flex items-center gap-1.5">
-          <BookOpen size={16} className="text-primary" aria-hidden="true" />
-          {/* The API counts sets here, not single cards */}
-          {flashcardCount}{' '}
-          {flashcardCount === 1 ? 'flashcard set' : 'flashcard sets'}
-        </li>
-        <li className="flex items-center gap-1.5">
-          <ClipboardCheck
-            size={16}
-            className="text-primary"
-            aria-hidden="true"
-          />
-          {quizCount} {quizCount === 1 ? 'quiz' : 'quizzes'}
-        </li>
-      </ul>
+      {notice ? (
+        <DocumentStatusLine document={document} notice={notice} />
+      ) : (
+        <ul className="mt-auto flex flex-wrap gap-x-5 gap-y-1 pt-4 text-small">
+          <li className="flex items-center gap-1.5">
+            <BookOpen size={16} className="text-primary" aria-hidden="true" />
+            {/* The API counts sets here, not single cards */}
+            {flashcardCount}{' '}
+            {flashcardCount === 1 ? 'flashcard set' : 'flashcard sets'}
+          </li>
+          <li className="flex items-center gap-1.5">
+            <ClipboardCheck
+              size={16}
+              className="text-primary"
+              aria-hidden="true"
+            />
+            {quizCount} {quizCount === 1 ? 'quiz' : 'quizzes'}
+          </li>
+        </ul>
+      )}
 
       <Modal
         centered

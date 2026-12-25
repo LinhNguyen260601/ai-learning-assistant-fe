@@ -21,6 +21,8 @@ export interface Document {
   thumbnailUrl?: string
   fileSize: number
   status: DocumentStatus
+  /** Only for failed documents. Older ones do not have it. */
+  failureReason?: 'unreadable' | 'no_text'
   lastAccessed: string
   flashcardCount: number
   quizCount: number

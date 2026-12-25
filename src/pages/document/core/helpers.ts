@@ -1,5 +1,6 @@
-import type { DocumentTab } from '@/pages/document/core/types'
-import type { TopicResult } from '@/types'
+import type { DocumentTab, StatusNotice } from '@/pages/document/core/types'
+import type { Document, TopicResult } from '@/types'
+import { DocumentStatus } from '@/types'
 
 const DOCUMENT_TABS: Array<DocumentTab> = [
   'content',
@@ -43,3 +44,52 @@ export const getWeakTopics = (
 
 export const getPracticeTitle = (topics: Array<string>): string =>
   `Practice: ${topics.join(', ')}`
+
+const PROCESSING_NOTICE: StatusNotice = {
+  label: 'Processing',
+  title: 'Still reading this PDF',
+  description:
+    'You can read it now. Chat, summaries, flashcards and quizzes open when it is done.',
+  isProcessing: true,
+  canRetry: false,
+}
+
+const FAILURE_NOTICES: Record<
+  NonNullable<Document['failureReason']>,
+  StatusNotice
+> = {
+  unreadable: {
+    label: 'Could not read this PDF',
+    title: 'This PDF could not be read',
+    description: 'Try again. If it keeps failing, upload the file again.',
+    isProcessing: false,
+    canRetry: true,
+  },
+  no_text: {
+    label: 'No readable text',
+    title: 'This PDF has no readable text',
+    description:
+      'It may be a scan. You can still read it here, but the AI cannot use it.',
+    isProcessing: false,
+    canRetry: false,
+  },
+}
+
+/** What to tell the student about a document, or null when it is ready */
+export const getStatusNotice = ({
+  status,
+  failureReason = 'unreadable',
+}: Document): StatusNotice | null => {
+  if (status === DocumentStatus.PROCESSING) return PROCESSING_NOTICE
+  if (status === DocumentStatus.FAILED) return FAILURE_NOTICES[failureReason]
+  return null
+}
+
+const STATUS_POLL_MS = 3000
+
+/** How soon to ask for the documents again, or false when none will change */
+export const getStatusPollInterval = (
+  documents: Array<Document>,
+): number | false =>
+  documents.some(({ status }) => status === DocumentStatus.PROCESSING) &&
+  STATUS_POLL_MS
