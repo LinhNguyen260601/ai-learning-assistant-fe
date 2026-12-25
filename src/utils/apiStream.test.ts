@@ -25,7 +25,8 @@ const read = async () => {
 }
 
 beforeEach(() => {
-  showMessage.mockReset()
+  // A real message would still be rendering when the test environment closes
+  showMessage.mockReset().mockReturnValue(undefined as never)
   vi.stubGlobal('fetch', fetchMock)
 })
 afterEach(() => vi.unstubAllGlobals())
