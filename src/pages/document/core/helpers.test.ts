@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest'
 import {
   getCitedPage,
+  getIsFollowing,
   getPageFromSearch,
   getStatusNotice,
   getStatusPollInterval,
@@ -88,4 +89,19 @@ it('asks again only while a document is processing', () => {
   expect(getStatusPollInterval([makeDocument(), processing])).toBe(3000)
   expect(getStatusPollInterval([makeDocument(), unreadable])).toBe(false)
   expect(getStatusPollInterval([])).toBe(false)
+})
+
+it('follows new text until the student scrolls up', () => {
+  const at = (scrollTop: number) => ({
+    scrollTop,
+    scrollHeight: 1000,
+    clientHeight: 400,
+  })
+  expect(getIsFollowing(true, 600, at(570))).toBe(false)
+  expect(getIsFollowing(false, 300, at(400))).toBe(false)
+  expect(getIsFollowing(false, 400, at(560))).toBe(true)
+  // On its way down after new text
+  expect(getIsFollowing(true, 100, at(300))).toBe(true)
+  // The text became shorter, which moves the page up but keeps it at the end
+  expect(getIsFollowing(true, 900, at(600))).toBe(true)
 })

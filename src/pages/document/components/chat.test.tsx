@@ -6,7 +6,7 @@ import { aiService } from '@/services'
 import { renderWithProviders } from '@/test/render'
 
 const getChatHistory = vi.spyOn(aiService, 'getChatHistory')
-const sendMessage = vi.spyOn(aiService, 'sendMessage')
+const streamMessage = vi.spyOn(aiService, 'streamMessage')
 
 const route = {
   path: '/_authenticated/documents/$id',
@@ -20,7 +20,7 @@ const findInput = () =>
 
 beforeEach(() => {
   getChatHistory.mockResolvedValue([])
-  sendMessage.mockReturnValue(new Promise(() => {}))
+  streamMessage.mockReturnValue(new Promise(() => {}))
   // Failed questions are logged; keep that out of the test output
   vi.spyOn(console, 'error').mockImplementation(() => {})
 })
@@ -31,7 +31,7 @@ it('fills the input from a starter without sending', async () => {
   const input = await findInput()
   expect(input.value).toBe(CHAT_STARTERS[0])
   expect(document.activeElement).toBe(input)
-  expect(sendMessage).not.toHaveBeenCalled()
+  expect(streamMessage).not.toHaveBeenCalled()
 })
 
 it('does not send while a word is being composed', async () => {
@@ -40,10 +40,10 @@ it('does not send while a word is being composed', async () => {
   fireEvent.change(input, { target: { value: 'tiếng Việt' } })
   fireEvent.keyDown(input, { key: 'Enter', isComposing: true })
   expect(input.value).toBe('tiếng Việt')
-  expect(sendMessage).not.toHaveBeenCalled()
+  expect(streamMessage).not.toHaveBeenCalled()
 
   fireEvent.keyDown(input, { key: 'Enter' })
-  await waitFor(() => expect(sendMessage).toHaveBeenCalledTimes(1))
+  await waitFor(() => expect(streamMessage).toHaveBeenCalledTimes(1))
   expect(screen.getByText('tiếng Việt')).toBeTruthy()
 })
 
@@ -97,7 +97,7 @@ it('keeps a follow-up question when the earlier history arrives late', async () 
       finishHistory = () => resolve(saved)
     }),
   )
-  sendMessage
+  streamMessage
     .mockResolvedValueOnce({ answer: 'First answer' } as never)
     .mockReturnValueOnce(
       new Promise((_, reject) => {
@@ -112,7 +112,7 @@ it('keeps a follow-up question when the earlier history arrives late', async () 
   await screen.findByText('First answer')
   await waitFor(() => expect(getChatHistory).toHaveBeenCalledTimes(2))
   send(input, 'Second question')
-  await waitFor(() => expect(sendMessage).toHaveBeenCalledTimes(2))
+  await waitFor(() => expect(streamMessage).toHaveBeenCalledTimes(2))
 
   await act(async () => {
     finishHistory()
@@ -131,7 +131,7 @@ it('keeps a follow-up question when the earlier history arrives late', async () 
 
 it('keeps what was typed next when a question fails', async () => {
   let fail = () => {}
-  sendMessage.mockReturnValue(
+  streamMessage.mockReturnValue(
     new Promise((_, reject) => {
       fail = () => reject(new Error('down'))
     }),
@@ -139,9 +139,97 @@ it('keeps what was typed next when a question fails', async () => {
   renderWithProviders(<Chat />, route)
   const input = await findInput()
   send(input, 'Failed question')
-  await waitFor(() => expect(sendMessage).toHaveBeenCalledTimes(1))
+  await waitFor(() => expect(streamMessage).toHaveBeenCalledTimes(1))
   fireEvent.change(input, { target: { value: 'Next draft' } })
   fail()
   await waitFor(() => expect(input.value).toContain('Failed question'))
   expect(input.value).toContain('Next draft')
+})
+
+/** Sends a question and lets the test write the answer */
+const askQuestion = async () => {
+  let write = (_answer: string) => {}
+  let finish = (_answer: string) => {}
+  let fail = () => {}
+  streamMessage.mockImplementation((_payload, onText) => {
+    write = onText
+    return new Promise((resolve, reject) => {
+      finish = (answer) => resolve({ answer } as never)
+      fail = () => reject(new Error('down'))
+    })
+  })
+  const { container } = renderWithProviders(<Chat />, route)
+  const input = await findInput()
+  await screen.findByRole('button', { name: CHAT_STARTERS[0] })
+  send(input, 'What moves?')
+  await screen.findByText('Writing an answer')
+  return {
+    container,
+    input,
+    write: (answer: string) => act(() => write(answer)),
+    finish: (answer: string) => {
+      getChatHistory.mockResolvedValue([
+        historyMessage('user', 'What moves?'),
+        historyMessage('assistant', answer),
+      ])
+      finish(answer)
+    },
+    fail: () => fail(),
+  }
+}
+
+it('shows the answer while it is being written', async () => {
+  const { container, write, finish } = await askQuestion()
+  write('Water')
+  expect(screen.getByText('Water')).toBeTruthy()
+  expect(screen.queryByText('Writing an answer')).toBeNull()
+  // Screen readers get the whole answer once, not every piece of it
+  expect(container.querySelector('[aria-live]')?.textContent).not.toContain(
+    'Water',
+  )
+  write('Water moves')
+  expect(screen.getByText('Water moves')).toBeTruthy()
+
+  finish('Water moves [p. 2].')
+  await screen.findByRole('link', { name: 'Open page 2' })
+  await waitFor(() =>
+    expect(screen.getAllByText(/Water moves/)).toHaveLength(1),
+  )
+  expect(container.querySelector('[aria-live]')?.textContent).toContain(
+    'Water moves',
+  )
+})
+
+it('removes a half written answer that fails', async () => {
+  const { input, write, fail } = await askQuestion()
+  write('Water')
+  fail()
+  await waitFor(() => expect(input.value).toBe('What moves?'))
+  expect(screen.queryByText('Water')).toBeNull()
+})
+
+it('stops following the answer when the student scrolls up', async () => {
+  const scrollIntoView = vi.spyOn(Element.prototype, 'scrollIntoView')
+  const { container, write } = await askQuestion()
+  const scroller = container.querySelector('.overflow-y-auto')!
+  const scrollTo = (scrollTop: number) => {
+    Object.defineProperties(scroller, {
+      scrollHeight: { value: 1000, configurable: true },
+      clientHeight: { value: 400, configurable: true },
+      scrollTop: { value: scrollTop, configurable: true },
+    })
+    fireEvent.scroll(scroller)
+  }
+  scrollTo(600)
+  scrollIntoView.mockClear()
+  write('Water')
+  expect(scrollIntoView).toHaveBeenCalledTimes(1)
+
+  scrollTo(300)
+  write('Water moves')
+  expect(scrollIntoView).toHaveBeenCalledTimes(1)
+
+  scrollTo(600)
+  write('Water moves.')
+  expect(scrollIntoView).toHaveBeenCalledTimes(2)
 })

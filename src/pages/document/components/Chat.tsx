@@ -61,9 +61,11 @@ const Chat = () => {
     inputRef,
     isSending,
     inputValue,
+    pendingAnswer,
     isLoadingChatHistory,
     messagesEndRef,
     handleSend,
+    handleScroll,
     handleKeyPress,
     handleInputChange,
     handleStarterClick,
@@ -75,7 +77,7 @@ const Chat = () => {
     <section className="flex h-full flex-col">
       <h2 className="sr-only">Chat</h2>
 
-      <div className="min-h-0 flex-1 overflow-y-auto">
+      <div className="min-h-0 flex-1 overflow-y-auto" onScroll={handleScroll}>
         <div className="mx-auto max-w-3xl p-4 sm:py-8">
           {isLoadingChatHistory && (
             <div className="flex flex-col gap-6" aria-busy="true">
@@ -113,7 +115,16 @@ const Chat = () => {
           </ul>
           {isSending && (
             <div className="mt-6">
-              <ChatLoadingIndicator />
+              {pendingAnswer ? (
+                // Outside the live list above, which would read every piece out
+                <ul>
+                  <ChatMessage
+                    message={{ role: 'assistant', content: pendingAnswer }}
+                  />
+                </ul>
+              ) : (
+                <ChatLoadingIndicator />
+              )}
             </div>
           )}
           <div ref={messagesEndRef} />
