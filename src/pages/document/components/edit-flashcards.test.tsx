@@ -195,3 +195,34 @@ it('goes back to the sets after filling an empty set opened by a link', async ()
   expect(await screen.findByRole('button', { name: 'Study' })).toBeTruthy()
   expect(screen.queryByText('1 of 1')).toBeNull()
 })
+
+it('edits the card being studied and stays on it', async () => {
+  const set = makeFlashcardSet()
+  updateCard.mockResolvedValue(
+    withCards([
+      set.cards[0],
+      { ...set.cards[1], question: 'Better' },
+      set.cards[2],
+    ]),
+  )
+  openTab(set)
+  await click('Study')
+  await click('Next')
+  await click('Edit card')
+  const dialog = await getDialog()
+  expect(getText(dialog, 'Question')).toBe('Question 2')
+
+  // These keys flip and rate a card, but not while someone is typing
+  const answer = within(dialog).getByLabelText('Answer')
+  for (const key of [' ', '3', 'ArrowRight']) fireEvent.keyDown(answer, { key })
+
+  type(dialog, 'Question', 'Better')
+  press(dialog, 'Save card')
+  await expectClosed()
+
+  expect(await screen.findByText('Better')).toBeTruthy()
+  expect(screen.getByText('2 of 3')).toBeTruthy()
+  expect(screen.getByTestId('flashcard-front').hasAttribute('inert')).toBe(
+    false,
+  )
+})

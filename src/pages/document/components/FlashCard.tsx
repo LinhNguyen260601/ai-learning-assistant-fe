@@ -4,8 +4,10 @@ import { StateMessage } from '@/components'
 import EditFlashcards from '@/pages/document/components/EditFlashcards'
 import FlashCardLoading from '@/pages/document/components/FlashCardLoading'
 import FlashCardReviews from '@/pages/document/components/FlashCardReviews'
+import FlashcardFormModal from '@/pages/document/components/FlashcardFormModal'
 import FlashcardSetCard from '@/pages/document/components/FlashcardSetCard'
 import useFlashCardController from '@/pages/document/controllers/useFlashCardController'
+import useFlashcardEditor from '@/pages/document/controllers/useFlashcardEditor'
 
 const FlashCard = () => {
   const {
@@ -32,24 +34,35 @@ const FlashCard = () => {
     handleGenerateFlashcards,
     isGeneratingFlashcards,
   } = useFlashCardController()
+  const editor = useFlashcardEditor(selectedSetId ?? '')
 
   if (editingSet)
     return <EditFlashcards flashcardSet={editingSet} onBack={handleEditDone} />
 
   if (selectedSetId && selectedSet && currentCard) {
     return (
-      <FlashCardReviews
-        isFlipped={isFlipped}
-        totalCards={totalCards}
-        currentIndex={currentIndex}
-        currentCard={currentCard}
-        onRate={handleRate}
-        onNext={handleNext}
-        onFlip={handleFlip}
-        onPrevious={handlePrevious}
-        onToggleStar={handleToggleStar}
-        onBackToSets={handleBackToSets}
-      />
+      <>
+        <FlashCardReviews
+          isFlipped={isFlipped}
+          totalCards={totalCards}
+          currentIndex={currentIndex}
+          currentCard={currentCard}
+          onRate={handleRate}
+          onEdit={() => editor.openEdit(currentCard)}
+          onNext={handleNext}
+          onFlip={handleFlip}
+          onPrevious={handlePrevious}
+          onToggleStar={handleToggleStar}
+          onBackToSets={handleBackToSets}
+        />
+        <FlashcardFormModal
+          open={editor.isFormOpen}
+          card={editor.editingCard}
+          isSaving={editor.isSaving}
+          onSave={editor.handleSave}
+          onCancel={editor.closeForm}
+        />
+      </>
     )
   }
 
